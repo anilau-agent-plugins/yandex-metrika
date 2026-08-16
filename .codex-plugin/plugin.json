@@ -1,6 +1,6 @@
 {
   "name": "yandex-metrika",
-  "version": "1.0.0+codex.20260816120606",
+  "version": "1.0.0+codex.20260816121555",
   "description": "Plain-language read-only Yandex Metrica audits, business reports and guided OAuth onboarding.",
   "author": {
     "name": "Eduard Volkov",

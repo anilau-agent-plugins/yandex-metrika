@@ -43,3 +43,11 @@ class CliReleaseTests(unittest.TestCase):
         self.assertIn("auth setup --interactive", skill)
         self.assertIn("не отправлять пользователю блок PowerShell", skill)
         self.assertIn("Не просить написать «готово»", skill)
+
+    def test_skill_ends_with_ranked_contextual_next_requests(self):
+        skill = (ROOT / "skills" / "yandex-metrika" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Что полезно сделать дальше", skill)
+        self.assertIn("с 2–4 готовыми запросами", skill)
+        self.assertIn("Первый вариант помечать `Рекомендуется`", skill)
+        self.assertIn("Напишите мне: «…»", skill)
+        self.assertIn("Не предлагать повтор завершённого шага", skill)
