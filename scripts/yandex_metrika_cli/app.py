@@ -9,7 +9,7 @@ from .api import MetrikaApi
 from .artifacts import ArtifactStore
 from .audit import baseline
 from .auth import AuthService
-from .context import create_context
+from .context import create_context, suggest_goal_roles
 from .contracts import validate
 from .errors import AdvisorError, EXIT_OK, EXIT_USAGE
 from .output import emit, envelope
@@ -51,12 +51,14 @@ def parser():
     source = inspect.add_mutually_exclusive_group(required=True); source.add_argument("--project-root", type=Path); source.add_argument("--url"); inspect.add_argument("--counter"); add_json(inspect)
     context = groups.add_parser("context"); context_sub = context.add_subparsers(dest="command", required=True, parser_class=Parser)
     create = context_sub.add_parser("create"); create.add_argument("--project-root", type=Path, required=True); create.add_argument("--input", type=Path, required=True); create.add_argument("--profile", required=True); create.add_argument("--counter", required=True); create.add_argument("--site-url"); add_json(create)
+    goals = context_sub.add_parser("goals"); goals_sub = goals.add_subparsers(dest="goals_command", required=True, parser_class=Parser)
+    suggest = goals_sub.add_parser("suggest"); suggest.add_argument("--profile", required=True); suggest.add_argument("--counter", required=True); add_json(suggest)
     show = context_sub.add_parser("show"); show.add_argument("--input", type=Path, required=True); add_json(show)
     audit = groups.add_parser("audit"); audit_sub = audit.add_subparsers(dest="command", required=True, parser_class=Parser)
     run = audit_sub.add_parser("baseline"); run.add_argument("--project-root", type=Path, required=True); run.add_argument("--profile", required=True); run.add_argument("--counter", required=True); run.add_argument("--context", type=Path); add_json(run)
     show = audit_sub.add_parser("show"); show.add_argument("--input", type=Path, required=True); add_json(show)
     report = groups.add_parser("report"); report_sub = report.add_subparsers(dest="command", required=True, parser_class=Parser)
-    create = report_sub.add_parser("create"); create.add_argument("--project-root", type=Path, required=True); create.add_argument("--profile", required=True); create.add_argument("--counter", required=True); create.add_argument("--context", type=Path, required=True); create.add_argument("--date1"); create.add_argument("--date2"); add_json(create)
+    create = report_sub.add_parser("create"); create.add_argument("--project-root", type=Path, required=True); create.add_argument("--profile", required=True); create.add_argument("--counter", required=True); create.add_argument("--context", type=Path, required=True); create.add_argument("--baseline", type=Path); create.add_argument("--date1"); create.add_argument("--date2"); add_json(create)
     show = report_sub.add_parser("show"); show.add_argument("--input", type=Path, required=True); add_json(show)
     compare = report_sub.add_parser("compare"); compare.add_argument("--first", type=Path, required=True); compare.add_argument("--second", type=Path, required=True); add_json(compare)
     history = report_sub.add_parser("history"); history.add_argument("--project-root", type=Path, required=True); add_json(history)
@@ -89,13 +91,18 @@ def execute(args):
         profile, _ = auth.resolve(args.profile); return f"resources {args.command}", "ready", {"selectedProfile": auth.public(profile), "selectedCounter": getattr(args, "counter", None), "providerData": result}
     if args.group == "site": return "site inspect", "ready", inspect_local(args.project_root, args.counter) if args.project_root else inspect_public(args.url, args.counter)
     if args.group == "context":
-        result = create_context(args.project_root, args.input, counter=args.counter, profile=args.profile, site_url=args.site_url) if args.command == "create" else ArtifactStore.read(args.input, "project-profile")
+        if args.command == "create": result = create_context(args.project_root, args.input, counter=args.counter, profile=args.profile, site_url=args.site_url)
+        elif args.command == "goals":
+            profile, _ = auth.resolve(args.profile)
+            result = {"selectedProfile": auth.public(profile), "selectedCounter": args.counter,
+                      **suggest_goal_roles(api.goals(args.counter, args.profile))}
+        else: result = ArtifactStore.read(args.input, "project-profile")
         return f"context {args.command}", "ready", result
     if args.group == "audit":
         result = baseline(api, args.project_root, profile=args.profile, counter=args.counter, context_artifact=args.context) if args.command == "baseline" else ArtifactStore.read(args.input, "baseline-snapshot")
         return f"audit {args.command}", result.get("artifact", result).get("completeness", "ready"), result
     if args.group == "report":
-        if args.command == "create": result = create_report(api, args.project_root, profile=args.profile, counter=args.counter, context_artifact=args.context, date1=args.date1, date2=args.date2)
+        if args.command == "create": result = create_report(api, args.project_root, profile=args.profile, counter=args.counter, context_artifact=args.context, baseline_artifact=args.baseline, date1=args.date1, date2=args.date2)
         elif args.command == "show": result = ArtifactStore.read(args.input, "business-report")
         elif args.command == "compare": result = compare_reports(args.first, args.second)
         else: result = ArtifactStore(args.project_root).history("business-report")

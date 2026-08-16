@@ -18,9 +18,9 @@ class FakeApi:
                 "query": {"ids": [int(counter)], "date1": date1, "date2": date2}}
 
 
-def context(root, model="lead-generation", profile="main", counter=1):
+def context(root, model="lead-generation", profile="main", counter=1, goal_map=None):
     return ArtifactStore(root).write("project-profile", {"project": {"root": root}, "profileId": profile, "counterId": counter,
-        "website": "https://example.com", "business": {"model": model, "outcomes": ["lead"], "confirmedByUser": True},
+        "website": "https://example.com", "business": {"model": model, "outcomes": ["lead"], "confirmedByUser": True, "goalMap": goal_map},
         "evidence": {"localSite": {"findings": [{"file": "index.html"}]}, "publicSite": None}})["path"]
 
 
@@ -36,16 +36,31 @@ class AuditReportTests(unittest.TestCase):
             self.assertTrue(Path(result["path"]).exists()); self.assertTrue(Path(result["journalPath"]).exists())
             self.assertEqual("complete", result["artifact"]["completeness"])
 
-    def test_adaptive_report_adds_goal_panel(self):
+    def test_unconfirmed_context_does_not_use_goal_for_business_advice(self):
         with tempfile.TemporaryDirectory() as root:
             result = create_report(FakeApi(), root, profile="main", counter=1, context_artifact=context(root), date1="2026-07-01", date2="2026-07-30")
             names = [item["name"] for item in result["artifact"]["panels"]]
-            self.assertIn("business-goals", names); self.assertNotIn("ecommerce-funnel", names)
+            self.assertNotIn("primary-goal-overall", names); self.assertIn("owner-confirmed-goal-map-missing", result["artifact"]["dataGaps"])
+
+    def test_confirmed_primary_goal_adds_specialized_panels(self):
+        with tempfile.TemporaryDirectory() as root:
+            goal_map = {"primaryGoalId": 10, "funnelGoalIds": [], "supportingGoalIds": [], "confirmedByUser": True}
+            result = create_report(FakeApi(), root, profile="main", counter=1, context_artifact=context(root, goal_map=goal_map), date1="2026-07-01", date2="2026-07-30")
+            self.assertIn("primary-goal-sources", [item["name"] for item in result["artifact"]["panels"]])
 
     def test_ecommerce_is_conditional(self):
         with tempfile.TemporaryDirectory() as root:
             result = create_report(FakeApi(), root, profile="main", counter=1, context_artifact=context(root, "ecommerce"), date1="2026-07-01", date2="2026-07-30")
             self.assertIn("ecommerce-funnel", [item["name"] for item in result["artifact"]["panels"]])
+
+    def test_baseline_requires_same_context_sha(self):
+        with tempfile.TemporaryDirectory() as root:
+            first_context = context(root)
+            baseline_result = baseline(FakeApi(), root, profile="main", counter=1, context_artifact=first_context, today=date(2026, 8, 16))
+            other_context = context(root, goal_map={"primaryGoalId": 10, "funnelGoalIds": [], "supportingGoalIds": [], "confirmedByUser": True})
+            with self.assertRaises(Exception):
+                create_report(FakeApi(), root, profile="main", counter=1, context_artifact=other_context,
+                              baseline_artifact=baseline_result["path"], date1="2026-07-01", date2="2026-07-30")
 
     def test_compare_rejects_other_counter(self):
         with tempfile.TemporaryDirectory() as root:

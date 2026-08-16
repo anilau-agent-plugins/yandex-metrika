@@ -30,8 +30,16 @@ class MetrikaApi:
         return self.get(f"/management/v1/counter/{counter_id(value)}", profile=profile,
                         params={"field": "goals,filters,mirrors,grants,counter_flags"})
 
-    def report(self, value, date1, date2, *, profile=None, preset=None, metrics=None, dimensions=None, limit=100):
+    def report(self, value, date1, date2, *, profile=None, preset=None, metrics=None, dimensions=None, limit=100,
+               attribution="lastsign", currency=None):
         params = {"ids": counter_id(value), "date1": date1, "date2": date2, "limit": min(max(int(limit), 1), 1000), "accuracy": "full"}
+        if attribution not in {"first", "last", "lastsign", "last_yandex_direct_click"}:
+            raise AdvisorError("ATTRIBUTION_INVALID", "Attribution is outside the supported allowlist.")
+        params["attribution"] = attribution
+        if currency:
+            code = str(currency).upper()
+            if len(code) != 3 or not code.isalpha(): raise AdvisorError("CURRENCY_INVALID", "Currency must be a three-letter code.")
+            params["currency"] = code
         if preset: params["preset"] = preset
         if metrics: params["metrics"] = ",".join(metrics)
         if dimensions: params["dimensions"] = ",".join(dimensions)
