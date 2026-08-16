@@ -34,6 +34,19 @@ class CliReleaseTests(unittest.TestCase):
         claude = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual("yandex-metrika", codex["name"])
         self.assertEqual(codex["version"].split("+", 1)[0], claude["version"])
+        self.assertEqual("MIT", codex["license"])
+        self.assertEqual("MIT", claude["license"])
+
+    def test_public_free_positioning_and_relevant_cross_promotion(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+        skill = (ROOT / "skills" / "yandex-metrika" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Плагин бесплатный", readme)
+        self.assertIn("MIT License", license_text)
+        self.assertIn("Yandex Direct Advisor", readme)
+        self.assertIn("Google Ads Advisor", readme)
+        self.assertIn("только когда это релевантно текущей цели", skill)
+        self.assertIn("не утверждать, что он бесплатен", skill)
 
     def test_skill_offers_assisted_oauth_before_manual_instructions(self):
         skill = (ROOT / "skills" / "yandex-metrika" / "SKILL.md").read_text(encoding="utf-8")

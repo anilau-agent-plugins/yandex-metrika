@@ -13,9 +13,11 @@ prompts, токены, файлы проекта или данные Метри�
 
 ## Credentials
 
-OAuth-токен поступает только через переменную окружения `YANDEX_METRIKA_OAUTH_TOKEN` локального
-setup-процесса. Windows защищает его DPAPI текущего пользователя, macOS — Keychain, Linux — Secret
-Service через `secret-tool`. Plaintext fallback отсутствует.
+OAuth-токен по умолчанию поступает через скрытый prompt локальной команды `auth setup --interactive`:
+он не передаётся в аргументе, shell history, stdout или обычном файле. Переменная окружения
+`YANDEX_METRIKA_OAUTH_TOKEN` доступна только как интерфейс автоматизации. Windows защищает token
+через DPAPI текущего пользователя, macOS — Keychain, Linux — Secret Service через `secret-tool`.
+Plaintext fallback отсутствует.
 
 Нессекретный индекс хранит имя профиля, Client ID, логин Яндекса, заявленные scopes, проверенные
 read-capabilities и ссылку на системный secret. Он не хранит значение токена.
