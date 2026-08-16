@@ -137,12 +137,12 @@ powershell -NoProfile -File .\scripts\yandex-metrika.ps1 report create --project
 
 Другие продукты Anilau:
 
-- [Yandex Direct Advisor](https://github.com/anilau-agent-plugins/yandex-direct) — проверить
+- [Yandex Direct Advisor](https://anilau.com/ru/agent-plugins/yandex-direct/) — проверить
   готовность аналитики, изучить рекламу, подготовить кампанию и управлять изменениями через защитные
   подтверждения;
-- [Google Ads Advisor](https://github.com/anilau-agent-plugins/google-ads) — аудит и безопасная
+- [Google Ads Advisor](https://anilau.com/ru/agent-plugins/google-ads/) — аудит и безопасная
   работа с рекламой Google Ads;
-- [YouGile Advisor](https://github.com/anilau-agent-plugins/yougile) — управление рабочими задачами
+- [YouGile Advisor](https://anilau.com/ru/agent-plugins/yougile/) — управление рабочими задачами
   и структурами YouGile обычным языком.
 
 Это отдельные продукты Anilau со своими условиями доступа. Переход к рекламному плагину не означает

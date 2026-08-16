@@ -47,6 +47,11 @@ class CliReleaseTests(unittest.TestCase):
         self.assertIn("Google Ads Advisor", readme)
         self.assertIn("только когда это релевантно текущей цели", skill)
         self.assertIn("не утверждать, что он бесплатен", skill)
+        self.assertIn("https://anilau.com/ru/agent-plugins/yandex-direct/", readme)
+        self.assertIn("https://anilau.com/ru/agent-plugins/yandex-direct/", skill)
+        self.assertIn("https://anilau.com/en/agent-plugins/yandex-direct/", skill)
+        self.assertNotIn("github.com/anilau-agent-plugins/yandex-direct", readme)
+        self.assertNotIn("github.com/anilau-agent-plugins/yandex-direct", skill)
 
     def test_skill_offers_assisted_oauth_before_manual_instructions(self):
         skill = (ROOT / "skills" / "yandex-metrika" / "SKILL.md").read_text(encoding="utf-8")
