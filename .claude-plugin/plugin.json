@@ -1,0 +1,12 @@
+{
+  "name": "yandex-metrika",
+  "displayName": "Yandex Metrica Advisor",
+  "version": "1.0.0",
+  "description": "Plain-language read-only Yandex Metrica audits, business reports and guided OAuth onboarding.",
+  "author": {"name": "Eduard Volkov", "url": "https://anilau.com"},
+  "homepage": "https://anilau.com",
+  "repository": "https://github.com/anilau-agent-plugins/yandex-metrika",
+  "license": "LicenseRef-Anilau-Commercial",
+  "keywords": ["yandex-metrika", "analytics", "audit", "business-reporting"],
+  "skills": "./skills/"
+}

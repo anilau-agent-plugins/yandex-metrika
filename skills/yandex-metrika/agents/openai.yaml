@@ -1,0 +1,6 @@
+interface:
+  display_name: "Yandex Metrica Advisor"
+  short_description: "Понятный аудит и отчеты Яндекс Метрики"
+  default_prompt: "Use $yandex-metrika to audit my analytics and explain the business priorities."
+policy:
+  allow_implicit_invocation: true

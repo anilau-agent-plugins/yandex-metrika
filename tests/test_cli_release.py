@@ -1,0 +1,36 @@
+import json
+import os
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CliReleaseTests(unittest.TestCase):
+    def run_cli(self, *args):
+        env = dict(os.environ); env["PYTHONDONTWRITEBYTECODE"] = "1"
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "yandex_metrika.py"), *args], capture_output=True, text=True, env=env)
+        return result, json.loads(result.stdout)
+
+    def test_version_and_doctor(self):
+        result, document = self.run_cli("version", "--json")
+        self.assertEqual(0, result.returncode); self.assertEqual("1.0.0", document["data"]["version"])
+        result, document = self.run_cli("doctor", "--json")
+        self.assertEqual(["GET"], document["data"]["readOnlyPolicy"]["allowedMethods"])
+
+    def test_no_placeholders_or_cache_in_release_tree(self):
+        text_extensions = {".md", ".json", ".yaml", ".py", ".ps1", ".sh"}
+        for path in ROOT.rglob("*"):
+            if ".git" in path.parts or "__pycache__" in path.parts or not path.is_file(): continue
+            if path.suffix in text_extensions:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+                self.assertNotIn("[" + "TODO:", text, str(path))
+                self.assertNotIn("YANDEX_METRIKA_OAUTH" + "_TOKEN=", text, str(path))
+
+    def test_versions_match(self):
+        codex = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        claude = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual("yandex-metrika", codex["name"])
+        self.assertEqual(codex["version"].split("+", 1)[0], claude["version"])
