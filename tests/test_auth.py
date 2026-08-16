@@ -32,6 +32,13 @@ class AuthTests(unittest.TestCase):
         self.assertEqual(["metrika:read", "metrika:write"], preview["scopes"])
         self.assertIn("GET-only", preview["pluginCapability"])
 
+    def test_guide_prefers_assisted_discovery_before_manual_steps(self):
+        guide = AuthService.guide()
+        self.assertEqual("assisted-with-user-permission", guide["onboarding"]["preferredMode"])
+        self.assertTrue(guide["onboarding"]["offerAssistanceBeforeManualInstructions"])
+        self.assertIn("compatible-yandex-plugin-metadata", guide["onboarding"]["discoveryOrder"])
+        self.assertIn("OAuth-consent", guide["onboarding"]["userOnlyActions"])
+
     def test_organization_adds_business_scope(self):
         self.assertIn("passport:business", AuthService.consent_preview(True)["scopes"])
 

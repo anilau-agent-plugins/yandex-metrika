@@ -34,3 +34,9 @@ class CliReleaseTests(unittest.TestCase):
         claude = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual("yandex-metrika", codex["name"])
         self.assertEqual(codex["version"].split("+", 1)[0], claude["version"])
+
+    def test_skill_offers_assisted_oauth_before_manual_instructions(self):
+        skill = (ROOT / "skills" / "yandex-metrika" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("до ссылки и ручных шагов предложить", skill)
+        self.assertIn("текущем авторизованном браузере", skill)
+        self.assertIn("предпочесть его повторное использование", skill)
