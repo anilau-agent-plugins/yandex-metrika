@@ -1,6 +1,7 @@
 """Customer-owned OAuth onboarding and multiple named profiles."""
 
 import hashlib
+import getpass
 import os
 import re
 from datetime import datetime, timezone
@@ -60,16 +61,20 @@ class AuthService:
             },
             "consent": preview,
             "authorizationUrl": authorization_url,
-            "safeTransfer": f"Put the token in {TOKEN_ENV} for one local process; never paste it into chat or a CLI argument.",
-            "nextCommand": "auth setup --profile <name> --client-id <id> --organization --json" if organization else "auth setup --profile <name> --client-id <id> --json",
+            "safeTransfer": "The agent should launch setup --interactive in a user-visible console. Paste the token only into its hidden prompt.",
+            "automationFallback": f"Automation may use {TOKEN_ENV} for one local process; never paste the token into chat or a CLI argument.",
+            "nextCommand": "auth setup --interactive --profile <name> --client-id <id> --organization --json" if organization else "auth setup --interactive --profile <name> --client-id <id> --json",
         }
 
-    def setup(self, profile_id, client_id, organization=False):
+    def setup(self, profile_id, client_id, organization=False, interactive=False, secret_reader=None):
         if not PROFILE_RE.fullmatch(profile_id): raise AdvisorError("PROFILE_ID_INVALID", "Profile must use lowercase letters, digits and hyphens.")
         if not CLIENT_RE.fullmatch(client_id): raise AdvisorError("CLIENT_ID_INVALID", "Client ID has an invalid format.")
-        token = self.env.get(TOKEN_ENV, "")
+        reader = secret_reader or getpass.getpass
+        token = reader("OAuth token (input hidden): ") if interactive else self.env.get(TOKEN_ENV, "")
         if not token or any(ord(char) < 33 or ord(char) > 126 for char in token):
-            raise AdvisorError("TOKEN_ENV_MISSING", f"Set {TOKEN_ENV} for this process without printing it.", EXIT_AUTH)
+            code = "TOKEN_INPUT_MISSING" if interactive else "TOKEN_ENV_MISSING"
+            message = "Enter the token in the hidden local prompt." if interactive else f"Set {TOKEN_ENV} for this process without printing it."
+            raise AdvisorError(code, message, EXIT_AUTH)
         identity = self.transport.request("GET", "https://login.yandex.ru/info?format=json", headers={"Authorization": f"OAuth {token}"})
         login = str(identity.get("login") or "").strip()
         returned_client = str(identity.get("client_id") or "").strip()

@@ -40,3 +40,6 @@ class CliReleaseTests(unittest.TestCase):
         self.assertIn("до ссылки и ручных шагов предложить", skill)
         self.assertIn("текущем авторизованном браузере", skill)
         self.assertIn("предпочесть его повторное использование", skill)
+        self.assertIn("auth setup --interactive", skill)
+        self.assertIn("не отправлять пользователю блок PowerShell", skill)
+        self.assertIn("Не просить написать «готово»", skill)

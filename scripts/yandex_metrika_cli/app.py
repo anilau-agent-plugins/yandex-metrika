@@ -36,7 +36,7 @@ def parser():
     auth = groups.add_parser("auth"); auth_sub = auth.add_subparsers(dest="command", required=True, parser_class=Parser)
     preview = auth_sub.add_parser("consent-preview"); preview.add_argument("--organization", action="store_true"); add_json(preview)
     guide = auth_sub.add_parser("guide"); guide.add_argument("--client-id"); guide.add_argument("--organization", action="store_true"); add_json(guide)
-    setup = auth_sub.add_parser("setup"); setup.add_argument("--profile", required=True); setup.add_argument("--client-id", required=True); setup.add_argument("--organization", action="store_true"); add_json(setup)
+    setup = auth_sub.add_parser("setup"); setup.add_argument("--profile", required=True); setup.add_argument("--client-id", required=True); setup.add_argument("--organization", action="store_true"); setup.add_argument("--interactive", action="store_true"); add_json(setup)
     profiles = auth_sub.add_parser("profiles"); profiles_sub = profiles.add_subparsers(dest="profiles_command", required=True, parser_class=Parser); add_json(profiles_sub.add_parser("list"))
     for name in ("status", "doctor"):
         item = auth_sub.add_parser(name); item.add_argument("--profile"); add_json(item)
@@ -76,7 +76,7 @@ def execute(args):
     if args.group == "auth":
         if args.command == "consent-preview": result = auth.consent_preview(args.organization)
         elif args.command == "guide": result = auth.guide(args.client_id, args.organization)
-        elif args.command == "setup": result = auth.setup(args.profile, args.client_id, args.organization)
+        elif args.command == "setup": result = auth.setup(args.profile, args.client_id, args.organization, args.interactive)
         elif args.command == "profiles": result = auth.profiles()
         elif args.command == "status": result = auth.status(args.profile)
         elif args.command == "use": result = auth.use(args.profile)

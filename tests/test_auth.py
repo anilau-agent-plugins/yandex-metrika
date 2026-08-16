@@ -52,6 +52,21 @@ class AuthTests(unittest.TestCase):
             self.assertEqual("main-account", service.profiles()["activeProfileId"])
             self.assertEqual(b"token-value", secrets.values["profile:main-account:oauth"])
 
+    def test_interactive_setup_reads_hidden_token_without_environment(self):
+        with tempfile.TemporaryDirectory() as root:
+            secrets = MemorySecrets(); prompts = []
+            profile = self.service(root, secrets=secrets).setup(
+                "interactive", "client-1234", interactive=True,
+                secret_reader=lambda prompt: prompts.append(prompt) or "token-value")
+            self.assertEqual("owner", profile["login"])
+            self.assertEqual(["OAuth token (input hidden): "], prompts)
+            self.assertEqual(b"token-value", secrets.values["profile:interactive:oauth"])
+
+    def test_interactive_setup_rejects_empty_hidden_input(self):
+        with tempfile.TemporaryDirectory() as root, self.assertRaises(AdvisorError) as raised:
+            self.service(root).setup("interactive", "client-1234", interactive=True, secret_reader=lambda _: "")
+        self.assertEqual("TOKEN_INPUT_MISSING", raised.exception.code)
+
     def test_missing_token_is_rejected(self):
         with tempfile.TemporaryDirectory() as root, self.assertRaises(AdvisorError) as raised:
             self.service(root).setup("main-account", "client-1234")
