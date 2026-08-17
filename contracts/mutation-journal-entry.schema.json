@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:anilau:yandex-metrika:mutation-journal-entry:v1",
+  "title": "Secret-free local mutation history entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "artifactType", "generatedAt", "event", "profileId", "counterId", "snapshotSha256", "planSha256", "contentSha256"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "artifactType": {"const": "mutation-journal-entry"},
+    "generatedAt": {"type": "string", "format": "date-time"},
+    "event": {"enum": ["SNAPSHOT_RECORDED", "PLAN_AWAITING_CONFIRMATION", "CONFIRMATION_VERIFIED"]},
+    "profileId": {"type": "string"},
+    "counterId": {"type": "integer", "minimum": 1},
+    "snapshotSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "planSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "contentSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

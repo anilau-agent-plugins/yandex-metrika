@@ -9,6 +9,14 @@ Yandex Metrica Advisor помогает владельцу сайта или м�
 
 Версия 1.0 работает только на чтение. Она не меняет счетчики, цели, фильтры, доступы или данные.
 
+Подготовка v2 началась с отдельной локальной политики безопасности: будущий первый релиз ограничен созданием и изменением JavaScript-целей и целей по URL. Эта политика пока не добавляет команд записи и не ослабляет read-only границу 1.0. Подробности: [возможности целей v2.0, этап 1](skills/yandex-metrika/references/v2-goal-capabilities.md).
+
+Этап 2 добавляет только локальный защищённый фундамент: снимок текущего состояния, неизменяемый 30-минутный план, точную SHA-256-проверку подтверждения, блокировку изменившегося состояния и безопасную историю. Команды применения и сетевой транспорт записи отсутствуют. Подробнее: [защищённые планы v2, этап 2](skills/yandex-metrika/references/v2-protected-plans.md).
+
+Этап 3 позволяет превратить просьбу вроде «хочу измерять успешно отправленную заявку» в локальный защищённый план JavaScript- или URL-цели. Плагин читает текущие цели, блокирует точные дубликаты, предупреждает о похожих и объясняет требование к сайту. Яндекс Метрика и production-код сайта не изменяются. Подробнее: [подготовка новой цели, этап 3](skills/yandex-metrika/references/v2-create-goal-plan.md).
+
+Этап 4 готовит безопасный план изменения одной существующей JavaScript- или URL-цели. Перед планом плагин заново читает цель из Метрики, показывает точное «было → станет», запрещает скрытую смену типа и отдельно предупреждает, если меняется подтверждённая основная бизнес-цель. Подтверждённая карта целей проекта не переписывается. Любое изменение цели или бизнес-контекста после подготовки делает план недействительным. Команды применения по-прежнему нет. Подробнее: [изменение существующей цели, этап 4](skills/yandex-metrika/references/v2-update-goal-plan.md).
+
 ## Что умеет версия 1.0
 
 - пошагово помогает создать собственное OAuth-приложение Яндекса и подключить аккаунт;
@@ -121,6 +129,23 @@ powershell -NoProfile -File .\scripts\yandex-metrika.ps1 context create --projec
 powershell -NoProfile -File .\scripts\yandex-metrika.ps1 audit baseline --project-root <project> --profile <profile> --counter <counter> --context <context.json> --json
 powershell -NoProfile -File .\scripts\yandex-metrika.ps1 report create --project-root <project> --profile <profile> --counter <counter> --context <context.json> --baseline <baseline.json> --json
 ```
+
+Локальные v2-артефакты можно только просматривать:
+
+```powershell
+powershell -NoProfile -File .\scripts\yandex-metrika.ps1 changes plan show --input <mutation-plan.json> --json
+powershell -NoProfile -File .\scripts\yandex-metrika.ps1 changes history --project-root <project> --json
+```
+
+Агент может самостоятельно подготовить typed input и локальный план новой цели:
+
+```powershell
+powershell -NoProfile -File .\scripts\yandex-metrika.ps1 changes goals create-plan --project-root <project> --profile <profile> --counter <counter> --input <agent-created-goal-spec.json> --json
+```
+
+Пользователю не нужно создавать этот JSON или запускать команду самостоятельно.
+
+Команды `changes apply` в текущей версии нет.
 
 ## Локальные данные
 

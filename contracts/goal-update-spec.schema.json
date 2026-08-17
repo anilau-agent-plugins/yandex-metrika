@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:anilau:yandex-metrika:goal-update-spec:v1",
+  "title": "Agent-created typed input for changing one existing goal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "artifactType", "businessReason", "goalId", "expectedGoalType", "changes"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "artifactType": {"const": "goal-update-spec"},
+    "businessReason": {"type": "string", "minLength": 1, "maxLength": 500},
+    "goalId": {"type": "integer", "minimum": 1},
+    "expectedGoalType": {"enum": ["action", "url"]},
+    "changes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 255},
+        "eventName": {"type": "string", "minLength": 1, "maxLength": 128},
+        "pageCondition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operator", "value"],
+          "properties": {
+            "operator": {"enum": ["contain", "exact", "start"]},
+            "value": {"type": "string", "minLength": 1, "maxLength": 2048}
+          }
+        },
+        "defaultPrice": {"type": "number", "minimum": 0},
+        "favorite": {"type": "boolean"}
+      }
+    }
+  }
+}

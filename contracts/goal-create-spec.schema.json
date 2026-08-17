@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:anilau:yandex-metrika:goal-create-spec:v1",
+  "title": "Agent-created typed input for a new goal plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "artifactType", "businessOutcome", "goalType", "name"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "artifactType": {"const": "goal-create-spec"},
+    "businessOutcome": {"type": "string", "minLength": 1, "maxLength": 500},
+    "goalType": {"enum": ["action", "url"]},
+    "name": {"type": "string", "minLength": 1, "maxLength": 255},
+    "eventName": {"type": "string", "minLength": 1, "maxLength": 128},
+    "pageCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operator", "value"],
+      "properties": {
+        "operator": {"enum": ["contain", "exact", "start"]},
+        "value": {"type": "string", "minLength": 1, "maxLength": 2048}
+      }
+    },
+    "defaultPrice": {"type": "number", "minimum": 0},
+    "favorite": {"type": "boolean"}
+  }
+}

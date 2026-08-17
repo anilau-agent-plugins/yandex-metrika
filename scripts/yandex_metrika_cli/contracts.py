@@ -7,7 +7,11 @@ from .artifacts import ArtifactStore
 from .errors import AdvisorError
 from .paths import source_root
 
-SCHEMAS = {"credential-profile", "project-profile", "baseline-snapshot", "business-report", "journal-entry"}
+SCHEMAS = {
+    "credential-profile", "project-profile", "baseline-snapshot", "business-report", "journal-entry",
+    "live-resource-snapshot", "mutation-plan", "mutation-journal-entry",
+    "goal-create-spec", "goal-update-spec",
+}
 
 
 def validate(schema, input_path):

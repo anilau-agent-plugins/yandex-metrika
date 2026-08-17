@@ -1,0 +1,50 @@
+[
+  {
+    "case": "unknown operation",
+    "operation": "goal.delete",
+    "payload": {},
+    "error": "V2_OPERATION_NOT_ALLOWED"
+  },
+  {
+    "case": "unsupported goal type",
+    "operation": "goal.create.action",
+    "payload": {"name": "Depth", "type": "number", "conditions": [{"type": "exact", "url": "3"}]},
+    "error": "GOAL_TYPE_MISMATCH"
+  },
+  {
+    "case": "provider managed field",
+    "operation": "goal.create.action",
+    "payload": {"name": "Lead", "type": "action", "conditions": [{"type": "exact", "url": "lead"}], "status": "active"},
+    "error": "V2_FIELD_NOT_ALLOWED"
+  },
+  {
+    "case": "regex is excluded",
+    "operation": "goal.create.url",
+    "payload": {"name": "Thanks", "type": "url", "conditions": [{"type": "regexp", "url": "/thank-.+"}]},
+    "error": "GOAL_CONDITION_TYPE_NOT_ALLOWED"
+  },
+  {
+    "case": "broad page condition",
+    "operation": "goal.create.url",
+    "payload": {"name": "All pages", "type": "url", "conditions": [{"type": "contain", "url": "/"}]},
+    "error": "GOAL_URL_TOO_BROAD"
+  },
+  {
+    "case": "sensitive query value",
+    "operation": "goal.create.url",
+    "payload": {"name": "Session", "type": "url", "conditions": [{"type": "exact", "url": "/done?token=secret"}]},
+    "error": "GOAL_URL_SENSITIVE"
+  },
+  {
+    "case": "dynamic event identifier",
+    "operation": "goal.create.action",
+    "payload": {"name": "Personal", "type": "action", "conditions": [{"type": "exact", "url": "lead user 12345"}]},
+    "error": "GOAL_EVENT_INVALID"
+  },
+  {
+    "case": "multiple conditions excluded",
+    "operation": "goal.create.url",
+    "payload": {"name": "Two pages", "type": "url", "conditions": [{"type": "exact", "url": "/a"}, {"type": "exact", "url": "/b"}]},
+    "error": "GOAL_CONDITIONS_INVALID"
+  }
+]

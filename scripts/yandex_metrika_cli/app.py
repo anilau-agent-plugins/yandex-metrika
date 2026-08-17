@@ -11,8 +11,11 @@ from .audit import baseline
 from .auth import AuthService
 from .context import create_context, suggest_goal_roles
 from .contracts import validate
+from .goal_changes import create_goal_plan
+from .goal_updates import update_goal_plan
 from .errors import AdvisorError, EXIT_OK, EXIT_USAGE
 from .output import emit, envelope
+from .mutation_plans import mutation_history, read_mutation_artifact
 from .reports import compare_reports, create_report
 from .runtime import detect, install_guide
 from .site import inspect_local, inspect_public
@@ -64,6 +67,13 @@ def parser():
     history = report_sub.add_parser("history"); history.add_argument("--project-root", type=Path, required=True); add_json(history)
     contracts = groups.add_parser("contracts"); contracts_sub = contracts.add_subparsers(dest="command", required=True, parser_class=Parser)
     check = contracts_sub.add_parser("validate"); check.add_argument("--schema", required=True); check.add_argument("--input", type=Path, required=True); add_json(check)
+    changes = groups.add_parser("changes"); changes_sub = changes.add_subparsers(dest="command", required=True, parser_class=Parser)
+    history = changes_sub.add_parser("history"); history.add_argument("--project-root", type=Path, required=True); add_json(history)
+    plan = changes_sub.add_parser("plan"); plan_sub = plan.add_subparsers(dest="plan_command", required=True, parser_class=Parser)
+    show_plan = plan_sub.add_parser("show"); show_plan.add_argument("--input", type=Path, required=True); add_json(show_plan)
+    goals = changes_sub.add_parser("goals"); goals_sub = goals.add_subparsers(dest="goals_command", required=True, parser_class=Parser)
+    create_plan = goals_sub.add_parser("create-plan"); create_plan.add_argument("--project-root", type=Path, required=True); create_plan.add_argument("--profile", required=True); create_plan.add_argument("--counter", required=True); create_plan.add_argument("--input", type=Path, required=True); add_json(create_plan)
+    update_plan = goals_sub.add_parser("update-plan"); update_plan.add_argument("--project-root", type=Path, required=True); update_plan.add_argument("--profile", required=True); update_plan.add_argument("--counter", required=True); update_plan.add_argument("--goal", required=True); update_plan.add_argument("--input", type=Path, required=True); update_plan.add_argument("--context", type=Path, required=True); add_json(update_plan)
     return root
 
 
@@ -108,6 +118,12 @@ def execute(args):
         else: result = ArtifactStore(args.project_root).history("business-report")
         return f"report {args.command}", "ready", result
     if args.group == "contracts": return "contracts validate", "ready", validate(args.schema, args.input)
+    if args.group == "changes":
+        if args.command == "history": result = mutation_history(args.project_root)
+        elif args.command == "plan": result = read_mutation_artifact(args.input, "mutation-plan")
+        elif args.goals_command == "create-plan": result = create_goal_plan(api, auth, args.project_root, profile_id=args.profile, counter=args.counter, spec_path=args.input)
+        else: result = update_goal_plan(api, auth, args.project_root, profile_id=args.profile, counter=args.counter, goal=args.goal, spec_path=args.input, context_path=args.context)
+        return f"changes {args.command}", "ready", result
     raise AdvisorError("CLI_USAGE", "Unsupported command.", EXIT_USAGE)
 
 

@@ -1,0 +1,38 @@
+[
+  {
+    "operation": "goal.create.action",
+    "payload": {
+      "name": "Отправка формы заявки",
+      "type": "action",
+      "conditions": [{"type": "exact", "url": "lead_form_sent"}]
+    }
+  },
+  {
+    "operation": "goal.create.url",
+    "payload": {
+      "name": "Страница благодарности",
+      "type": "url",
+      "conditions": [{"type": "contain", "url": "/thank-you"}],
+      "default_price": 1500,
+      "is_favorite": true
+    }
+  },
+  {
+    "operation": "goal.update.action",
+    "payload": {
+      "id": 42,
+      "name": "Подтверждённая заявка",
+      "type": "action",
+      "conditions": [{"type": "exact", "url": "qualified_lead"}]
+    }
+  },
+  {
+    "operation": "goal.update.url",
+    "payload": {
+      "id": 43,
+      "name": "Успешная оплата",
+      "type": "url",
+      "conditions": [{"type": "exact", "url": "https://example.com/payment/success"}]
+    }
+  }
+]

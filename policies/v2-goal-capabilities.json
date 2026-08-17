@@ -1,0 +1,55 @@
+{
+  "policyVersion": 1,
+  "targetRelease": "2.0.0",
+  "attestedAt": "2026-08-16",
+  "networkEnabled": false,
+  "officialSources": {
+    "create": "https://yandex.com/dev/metrika/en/management/openapi/goal/addGoal",
+    "update": "https://yandex.com/dev/metrika/en/management/openapi/goal/editGoal",
+    "deleteExcluded": "https://yandex.com/dev/metrika/en/management/openapi/goal/deleteGoal",
+    "examples": "https://yandex.com/dev/metrika/en/management/addgoal-example"
+  },
+  "operations": {
+    "goal.create.action": {
+      "method": "POST",
+      "endpointTemplate": "/management/v1/counter/{counterId}/goals",
+      "goalType": "action",
+      "allowedFields": ["name", "type", "conditions", "default_price", "is_favorite"],
+      "requiredFields": ["name", "type", "conditions"],
+      "conditionTypes": ["exact"]
+    },
+    "goal.create.url": {
+      "method": "POST",
+      "endpointTemplate": "/management/v1/counter/{counterId}/goals",
+      "goalType": "url",
+      "allowedFields": ["name", "type", "conditions", "default_price", "is_favorite"],
+      "requiredFields": ["name", "type", "conditions"],
+      "conditionTypes": ["contain", "exact", "start"]
+    },
+    "goal.update.action": {
+      "method": "PUT",
+      "endpointTemplate": "/management/v1/counter/{counterId}/goal/{goalId}",
+      "goalType": "action",
+      "allowedFields": ["id", "name", "type", "conditions", "default_price", "is_favorite"],
+      "requiredFields": ["id", "name", "type", "conditions"],
+      "conditionTypes": ["exact"]
+    },
+    "goal.update.url": {
+      "method": "PUT",
+      "endpointTemplate": "/management/v1/counter/{counterId}/goal/{goalId}",
+      "goalType": "url",
+      "allowedFields": ["id", "name", "type", "conditions", "default_price", "is_favorite"],
+      "requiredFields": ["id", "name", "type", "conditions"],
+      "conditionTypes": ["contain", "exact", "start"]
+    }
+  },
+  "globallyExcluded": [
+    "goal.delete",
+    "bulk",
+    "multi-account-apply",
+    "counter-access",
+    "representatives",
+    "imports",
+    "logs-api"
+  ]
+}

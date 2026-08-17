@@ -13,6 +13,12 @@ def counter_id(value):
     return text
 
 
+def goal_id(value):
+    text = str(value)
+    if not text.isdigit() or int(text) <= 0: raise AdvisorError("GOAL_ID_INVALID", "Goal ID must be a positive integer.")
+    return text
+
+
 class MetrikaApi:
     def __init__(self, auth, transport): self.auth = auth; self.transport = transport
 
@@ -25,6 +31,9 @@ class MetrikaApi:
         return self.get("/management/v1/counters", profile=profile, params={"per_page": 1000, "field": "goals,filters,mirrors,grants,counter_flags"})
 
     def goals(self, value, profile=None): return self.get(f"/management/v1/counter/{counter_id(value)}/goals", profile=profile)
+
+    def goal(self, value, goal, profile=None):
+        return self.get(f"/management/v1/counter/{counter_id(value)}/goal/{goal_id(goal)}", profile=profile)
 
     def settings(self, value, profile=None):
         return self.get(f"/management/v1/counter/{counter_id(value)}", profile=profile,
