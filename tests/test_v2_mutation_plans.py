@@ -61,13 +61,15 @@ def build(root, *, created_at=NOW):
 
 
 class MutationPlanTests(unittest.TestCase):
-    def test_public_cli_exposes_read_only_plan_views_but_no_apply(self):
+    def test_public_cli_exposes_stage5_apply_without_raw_or_delete(self):
         parsed = parser().parse_args(["changes", "history", "--project-root", "C:\\project", "--json"])
         self.assertEqual("changes", parsed.group)
         self.assertEqual("history", parsed.command)
-        with self.assertRaises(AdvisorError) as raised:
-            parser().parse_args(["changes", "apply", "--plan", "plan.json"])
-        self.assertEqual("CLI_USAGE", raised.exception.code)
+        applied = parser().parse_args(["changes", "apply", "--project-root", "C:\\project", "--plan", "plan.json", "--confirm", "Применить sha"])
+        self.assertEqual("apply", applied.command)
+        for command in (["changes", "delete"], ["changes", "bulk"], ["changes", "raw-request"]):
+            with self.subTest(command=command), self.assertRaises(AdvisorError):
+                parser().parse_args(command)
 
     def test_identical_inputs_have_identical_snapshot_and_plan_sha(self):
         with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:

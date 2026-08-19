@@ -118,8 +118,9 @@ def read_mutation_artifact(path, expected_type=None):
     return value
 
 
-def _journal(project_root, *, event, binding, generated_at, snapshot_sha=None, plan_sha=None):
-    return _write_immutable(project_root, "mutation-journal", {
+def _journal(project_root, *, event, binding, generated_at, snapshot_sha=None, plan_sha=None,
+             receipt_sha=None, attempt_id=None, final_state=None):
+    document = {
         "schemaVersion": 1,
         "artifactType": "mutation-journal-entry",
         "generatedAt": _iso(generated_at),
@@ -128,7 +129,11 @@ def _journal(project_root, *, event, binding, generated_at, snapshot_sha=None, p
         "counterId": binding["counterId"],
         "snapshotSha256": snapshot_sha,
         "planSha256": plan_sha,
-    })
+    }
+    if receipt_sha is not None: document["receiptSha256"] = receipt_sha
+    if attempt_id is not None: document["attemptId"] = attempt_id
+    if final_state is not None: document["finalState"] = final_state
+    return _write_immutable(project_root, "mutation-journal", document)
 
 
 def create_live_snapshot(project_root, *, profile_id, provider_login, client_id, counter_id,
@@ -249,7 +254,10 @@ def mutation_history(project_root):
     if not folder.exists():
         return []
     entries = [read_mutation_artifact(path, "mutation-journal-entry") for path in folder.glob("*.json")]
-    event_order = {"SNAPSHOT_RECORDED": 0, "PLAN_AWAITING_CONFIRMATION": 1, "CONFIRMATION_VERIFIED": 2}
+    event_order = {
+        "SNAPSHOT_RECORDED": 0, "PLAN_AWAITING_CONFIRMATION": 1, "CONFIRMATION_VERIFIED": 2,
+        "APPLY_ATTEMPT_STARTED": 3, "APPLY_RECEIPT_RECORDED": 4, "RECONCILIATION_RECORDED": 5,
+    }
     return sorted(entries, key=lambda item: (item["generatedAt"], event_order.get(item["event"], 99), item["contentSha256"]))
 
 

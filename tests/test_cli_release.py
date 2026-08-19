@@ -16,9 +16,11 @@ class CliReleaseTests(unittest.TestCase):
 
     def test_version_and_doctor(self):
         result, document = self.run_cli("version", "--json")
-        self.assertEqual(0, result.returncode); self.assertEqual("1.0.0", document["data"]["version"])
+        self.assertEqual(0, result.returncode); self.assertEqual("2.0.0-rc.1", document["data"]["version"])
         result, document = self.run_cli("doctor", "--json")
         self.assertEqual(["GET"], document["data"]["readOnlyPolicy"]["allowedMethods"])
+        self.assertEqual("release-candidate", document["data"]["protectedGoalMutationStage"]["maturity"])
+        self.assertFalse(document["data"]["protectedGoalMutationStage"]["liveCompatibilityVerified"])
 
     def test_no_placeholders_or_cache_in_release_tree(self):
         text_extensions = {".md", ".json", ".yaml", ".py", ".ps1", ".sh"}
@@ -28,6 +30,19 @@ class CliReleaseTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8", errors="ignore")
                 self.assertNotIn("[" + "TODO:", text, str(path))
                 self.assertNotIn("YANDEX_METRIKA_OAUTH" + "_TOKEN=", text, str(path))
+
+    def test_package_contains_no_credentials_or_runtime_data(self):
+        forbidden_names = {"credentials.json", "profiles.json", "active-profile", "token", "token.txt", "secrets.json"}
+        forbidden_parts = {".yandex-metrika-advisor", "runtime-data", "state-data", "snapshots", "reports", "journal"}
+        for path in ROOT.rglob("*"):
+            if ".git" in path.parts: continue
+            self.assertNotIn("__pycache__", path.parts, str(path))
+            self.assertNotEqual(".pyc", path.suffix.lower(), str(path))
+            relative_parts = {part.lower() for part in path.relative_to(ROOT).parts}
+            self.assertFalse(relative_parts & forbidden_parts, str(path))
+            if path.is_file():
+                self.assertNotIn(path.name.lower(), forbidden_names, str(path))
+                self.assertNotIn(path.suffix.lower(), {".keyring", ".token"}, str(path))
 
     def test_versions_match(self):
         codex = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))

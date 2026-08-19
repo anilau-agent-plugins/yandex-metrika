@@ -1,7 +1,7 @@
 {
   "policyVersion": 1,
   "targetRelease": "2.0.0",
-  "attestedAt": "2026-08-16",
+  "attestedAt": "2026-08-17",
   "networkEnabled": false,
   "officialSources": {
     "create": "https://yandex.com/dev/metrika/en/management/openapi/goal/addGoal",

@@ -205,7 +205,7 @@ def update_goal_plan(api, auth, project_root, *, profile_id, counter, goal, spec
         "goalMapMutationPerformed": False,
         "snapshot": snapshot,
         "plan": plan,
-        "applyAvailable": False,
+        "applyAvailable": True,
         "networkMutationPerformed": False,
         "userExplanation": {
             "whatChanges": plan["artifact"]["diff"],

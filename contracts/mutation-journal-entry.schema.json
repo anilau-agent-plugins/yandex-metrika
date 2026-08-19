@@ -9,11 +9,14 @@
     "schemaVersion": {"const": 1},
     "artifactType": {"const": "mutation-journal-entry"},
     "generatedAt": {"type": "string", "format": "date-time"},
-    "event": {"enum": ["SNAPSHOT_RECORDED", "PLAN_AWAITING_CONFIRMATION", "CONFIRMATION_VERIFIED"]},
+    "event": {"enum": ["SNAPSHOT_RECORDED", "PLAN_AWAITING_CONFIRMATION", "CONFIRMATION_VERIFIED", "APPLY_ATTEMPT_STARTED", "APPLY_RECEIPT_RECORDED", "RECONCILIATION_RECORDED"]},
     "profileId": {"type": "string"},
     "counterId": {"type": "integer", "minimum": 1},
     "snapshotSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
     "planSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "receiptSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "attemptId": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
+    "finalState": {"enum": ["VERIFIED", "FAILED_SAFE", "UNRESOLVED"]},
     "contentSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
   }
 }

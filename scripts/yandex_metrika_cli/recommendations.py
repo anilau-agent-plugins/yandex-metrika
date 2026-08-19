@@ -131,13 +131,82 @@ def measurement_signals(baseline):
     if not baseline: return signals
     for issue in baseline.get("findings", {}).get("issues", []):
         severity = issue.get("severity", "medium"); code = issue.get("code", "MEASUREMENT_ISSUE")
-        signals.append(make_signal(code, "baseline", "counter", "measurement", "P1", "high", issue.get("message", code),
+        signals.append(make_signal(code, "baseline", "counter", "measurement", "P1" if severity == "high" else "P2", "high", issue.get("message", code),
             "Reliable business recommendations require trustworthy measurement.",
             {"type": "fix-measurement", "target": code},
             {"method": "Run a new baseline after the correction and require the issue to disappear."},
             ["Do not interpret downstream performance until the measurement issue is resolved."],
-            [{"panel": "baseline", "entity": "counter", "metric": code, "values": {"severity": severity}}], magnitude=100))
+            [{"panel": "baseline", "entity": "counter", "metric": code, "values": {"severity": severity, "details": issue.get("evidence")}}], magnitude=100))
     return signals
+
+
+MEASUREMENT_CAPABILITIES = {
+    "NO_GOALS": ("applicable", "goal.create.action-or-url", "Confirm whether the business result is a JavaScript event or a unique success page."),
+    "PRIMARY_GOAL_URL_TOO_BROAD": ("applicable", "goal.update.url", "Confirm the narrow success-page condition that represents only the business result."),
+    "COUNTER_SITE_MISMATCH": ("recommendation_only", None, "Review the confirmed canonical site; protected counter-setting apply is planned for 2.1.0."),
+    "COUNTER_TIMEZONE_MISMATCH": ("recommendation_only", None, "Confirm which timezone defines the business day; protected counter-setting apply is planned for 2.1.0."),
+    "PRIMARY_GOAL_EVENT_NOT_CONFIRMED": ("recommendation_only", None, "Inspect runtime or GTM and confirm that the exact event fires only after success."),
+    "PRIMARY_GOAL_INACTIVE": ("recommendation_only", None, "Confirm why the provider reports the primary goal as inactive; status changes are outside the current allowlist."),
+    "PRIMARY_GOAL_TYPE_NOT_EDITABLE": ("recommendation_only", None, "Keep the goal unchanged or prepare a separately confirmed supported replacement goal."),
+    "DUPLICATE_GOAL_DEFINITIONS": ("recommendation_only", None, "Confirm which goal owns the historical business meaning; deletion is not supported."),
+    "PRIMARY_GOAL_MISSING": ("blocked", None, "Reconfirm the goal map against the current counter before planning any change."),
+    "TAG_NOT_CONFIRMED": ("recommendation_only", None, "Verify the production tag and consent path; site-code changes are outside this plugin's Metrica mutation capability."),
+    "COUNTER_SETTINGS_MISSING": ("blocked", None, "Restore read access to counter settings before recommending a change."),
+    "NO_TRAFFIC": ("blocked", None, "Verify installation and wait for a completed period with visits before interpreting outcomes."),
+}
+
+
+def _business_task(context):
+    outcomes = context.get("business", {}).get("outcomes") or []
+    return "; ".join(str(item).strip() for item in outcomes if str(item).strip()) or "Improve reliable measurement for the confirmed project."
+
+
+def enrich_action(signal, context):
+    result = dict(signal)
+    code = result.get("code")
+    status, operation, decision = MEASUREMENT_CAPABILITIES.get(code, ("recommendation_only", None, "Review the evidence and choose one controlled next action."))
+    if result.get("category") != "measurement":
+        status, operation = "recommendation_only", None
+        decision = "Choose one testable business or measurement hypothesis; do not mutate Metrica from correlation alone."
+    target = result.get("action", {}).get("target") if isinstance(result.get("action"), dict) else None
+    evidence_values = ((result.get("evidence") or [{}])[0].get("values") or {})
+    evidence_details = evidence_values.get("details") or {}
+    goal_id = evidence_details.get("goalId") or evidence_values.get("goalId")
+    if code == "NO_GOALS": resource = {"type": "goal", "id": None, "fields": ["name", "type", "conditions"]}
+    elif code == "PRIMARY_GOAL_URL_TOO_BROAD": resource = {"type": "goal", "id": goal_id or target, "fields": ["conditions"]}
+    elif code == "COUNTER_SITE_MISMATCH": resource = {"type": "counter", "id": "selected", "fields": ["site2.site"]}
+    elif code == "COUNTER_TIMEZONE_MISMATCH": resource = {"type": "counter", "id": "selected", "fields": ["time_zone_name"]}
+    else: resource = {"type": "measurement-or-analysis", "id": target, "fields": []}
+    result.update({
+        "businessTask": _business_task(context),
+        "affectedResource": resource,
+        "expectedMeasurementBenefit": "Make the confirmed business outcome more reliably measurable or interpretable; this does not promise growth.",
+        "risk": "high" if code in {"PRIMARY_GOAL_URL_TOO_BROAD", "PRIMARY_GOAL_MISSING", "PRIMARY_GOAL_INACTIVE"} else "medium",
+        "effort": "medium" if status == "applicable" else "low",
+        "capabilityStatus": status,
+        "recommendedOperation": operation,
+        "requiredBusinessDecision": decision,
+        "technicalReadback": {"required": bool(operation), "method": "Independent GET must match the immutable plan exactly." if operation else "Re-run the bounded audit after the external or later-release correction."},
+        "completedPeriodValidation": {"minimumCompletedDays": 7, "method": "Keep definitions stable and compare the confirmed outcome over a completed period; extend to 30 days when volume is insufficient."},
+        "nextBestAction": decision,
+    })
+    return result
+
+
+def _order(signals):
+    priority_order = {"P1": 0, "P2": 1, "P3": 2}; confidence_order = {"high": 0, "medium": 1, "low": 2}
+    return sorted(signals, key=lambda item: (priority_order[item["priority"]], confidence_order[item["confidence"]], -item["magnitude"], item["id"]))
+
+
+def build_measurement_guidance(baseline, context):
+    ordered = _order([enrich_action(item, context) for item in measurement_signals(baseline)])
+    return {
+        "policy": "outcome-guided-v2",
+        "businessTask": _business_task(context),
+        "recommendations": ordered[:3],
+        "observations": ordered[3:],
+        "nextBestAction": ordered[0]["nextBestAction"] if ordered else "Build the adaptive report and keep measurement definitions stable.",
+    }
 
 
 def traffic_signals(panels, total_visits):
@@ -321,8 +390,7 @@ def build_recommendations(panels, context, baseline=None):
     signals.extend(saas_funnel_signals(next((panel for panel in ready if panel["name"] == "saas-confirmed-funnel"), None)))
     economic, economic_gaps = economy_signals(next((panel for panel in panels if panel["name"] == "economics"), None))
     signals.extend(economic); data_gaps.extend(economic_gaps)
-    priority_order = {"P1": 0, "P2": 1, "P3": 2}; confidence_order = {"high": 0, "medium": 1, "low": 2}
-    ordered = sorted(signals, key=lambda item: (priority_order[item["priority"]], confidence_order[item["confidence"]], -item["magnitude"], item["id"]))
+    ordered = _order([enrich_action(item, context) for item in signals])
     recommendations = [item for item in ordered if item["eligibleForRecommendation"] and item["confidence"] == "high"][:3]
     selected = {item["id"] for item in recommendations}
     observations = [item for item in ordered if item["id"] not in selected]

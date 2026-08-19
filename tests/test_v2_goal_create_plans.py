@@ -92,7 +92,7 @@ class GoalCreatePlanTests(unittest.TestCase):
             self.assertEqual("javascript-event", plan["siteRequirement"]["kind"])
             self.assertIn("reachGoal", plan["siteRequirement"]["instruction"])
             self.assertFalse(plan["siteRequirement"]["productionCodeChanged"])
-            self.assertFalse(result["applyAvailable"])
+            self.assertTrue(result["applyAvailable"])
             self.assertFalse(result["networkMutationPerformed"])
             self.assertIn("has not changed", result["userExplanation"]["warning"])
 

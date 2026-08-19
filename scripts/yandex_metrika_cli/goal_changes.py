@@ -209,7 +209,7 @@ def create_goal_plan(api, auth, project_root, *, profile_id, counter, spec_path,
         "duplicateAnalysis": duplicates,
         "snapshot": snapshot,
         "plan": plan,
-        "applyAvailable": False,
+        "applyAvailable": True,
         "networkMutationPerformed": False,
         "userExplanation": {
             "businessOutcome": spec["businessOutcome"].strip(),

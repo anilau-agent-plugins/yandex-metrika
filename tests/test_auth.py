@@ -84,3 +84,11 @@ class AuthTests(unittest.TestCase):
             with self.assertRaises(AdvisorError): service.forget("main-account", "wrong")
             result = service.forget("main-account", "main-account")
             self.assertTrue(result["localCredentialDeleted"]); self.assertFalse(result["remoteGrantRevoked"])
+
+    def test_successful_mutation_readback_can_record_write_readiness(self):
+        with tempfile.TemporaryDirectory() as root:
+            service = self.service(root, {"YANDEX_METRIKA_OAUTH_TOKEN": "token-value"})
+            service.setup("main-account", "client-1234")
+            service.mark_write_verified("main-account")
+            self.assertEqual("verified-by-successful-goal-mutation-readback", service.status("main-account")["writeReadiness"])
+            self.assertEqual("verified-by-successful-goal-mutation-readback", service.doctor("main-account")["writeScope"])

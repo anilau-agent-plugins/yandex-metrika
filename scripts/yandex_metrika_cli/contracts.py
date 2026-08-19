@@ -10,7 +10,7 @@ from .paths import source_root
 SCHEMAS = {
     "credential-profile", "project-profile", "baseline-snapshot", "business-report", "journal-entry",
     "live-resource-snapshot", "mutation-plan", "mutation-journal-entry",
-    "goal-create-spec", "goal-update-spec",
+    "goal-create-spec", "goal-update-spec", "mutation-receipt",
 }
 
 

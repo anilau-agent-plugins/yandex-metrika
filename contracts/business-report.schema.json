@@ -26,10 +26,11 @@
   "$defs": {
     "card": {
       "type": "object",
-      "required": ["id", "priority", "confidence", "observation", "businessMeaning", "action", "verification", "guardrails", "evidence"],
+      "required": ["id", "priority", "confidence", "observation", "businessMeaning", "action", "verification", "guardrails", "evidence", "businessTask", "affectedResource", "expectedMeasurementBenefit", "risk", "effort", "capabilityStatus", "recommendedOperation", "requiredBusinessDecision", "technicalReadback", "completedPeriodValidation", "nextBestAction"],
       "properties": {
         "priority": {"enum": ["P1", "P2", "P3"]},
         "confidence": {"enum": ["high", "medium", "low"]},
+        "capabilityStatus": {"enum": ["applicable", "recommendation_only", "blocked"]},
         "evidence": {"type": "array", "minItems": 1}
       }
     }

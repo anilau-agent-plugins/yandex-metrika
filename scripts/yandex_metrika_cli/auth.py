@@ -36,7 +36,7 @@ class AuthService:
                 "metrika:write": "Technically permits changes and uploads in Yandex Metrica; requested now for version 2.",
                 "passport:business": "Required only for an organization login." if organization else "Not requested.",
             },
-            "pluginCapability": "Version 1.0 exposes GET-only API operations and cannot mutate Yandex Metrica.",
+            "pluginCapability": "Version 2.0.0-rc.1 keeps all v1 analytics GET-only and permits only protected action/URL goal apply after a fresh immutable plan and exact SHA confirmation; live API compatibility is not yet verified.",
             "futureConfirmation": "OAuth consent will never authorize a specific future change; version 2 will require an immutable plan and exact SHA-256 confirmation.",
         }
 
@@ -126,8 +126,19 @@ class AuthService:
         if str(identity.get("login")) != profile["login"]: raise AdvisorError("PROFILE_IDENTITY_CHANGED", "Token identity no longer matches the profile.", EXIT_AUTH)
         counters = self.transport.request("GET", "https://api-metrika.yandex.net/management/v1/counters?per_page=1000", headers={"Authorization": f"OAuth {token}"})
         return {"profile": self.public(profile), "identityVerified": True, "readCapabilityVerified": True,
-                "writeScope": "declared-not-remotely-verifiable", "v1MutationCapability": False,
+                "writeScope": profile.get("writeReadiness", "declared-not-remotely-verifiable"), "v1MutationCapability": False,
+                "v2GoalMutationStage": {"maturity": "local-development", "applyAvailable": True, "liveCompatibilityVerified": False},
                 "counters": [{"id": item.get("id"), "name": item.get("name"), "permission": item.get("permission")} for item in counters.get("counters", [])]}
+
+    def mark_write_verified(self, profile_id):
+        now = datetime.now(timezone.utc).isoformat()
+        def mark(state):
+            if profile_id not in state["profiles"]: raise AdvisorError("PROFILE_NOT_FOUND", "Authorization profile was not found.")
+            profile = state["profiles"][profile_id]
+            profile["writeReadiness"] = "verified-by-successful-goal-mutation-readback"
+            profile["writeVerifiedAt"] = now
+        self.state.update(mark)
+        return {"profileId": profile_id, "writeReadiness": "verified-by-successful-goal-mutation-readback"}
 
     def revoke(self, profile_id):
         profile, _ = self.resolve(profile_id)

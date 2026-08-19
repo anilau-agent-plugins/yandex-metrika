@@ -1,6 +1,10 @@
-name: Validate published release
+name: Validate release candidate
 
 on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
   release:
     types: [published]
 
@@ -30,3 +34,10 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
           PYTHONUTF8: "1"
         run: python -B scripts/yandex_metrika.py doctor --json
+      - name: Exercise platform launcher
+        shell: bash
+        run: ./scripts/yandex-metrika.sh version --json
+      - name: Exercise PowerShell launcher
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/yandex-metrika.ps1 version --json

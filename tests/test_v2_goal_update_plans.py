@@ -146,7 +146,7 @@ class GoalUpdatePlanTests(unittest.TestCase):
             self.assertTrue(result["confirmedPrimaryGoal"])
             self.assertFalse(result["goalMapMutationPerformed"])
             self.assertEqual(context_bytes, Path(context["path"]).read_bytes())
-            self.assertFalse(result["applyAvailable"])
+            self.assertTrue(result["applyAvailable"])
             self.assertFalse(result["networkMutationPerformed"])
 
     def test_url_update_preserves_type_and_builds_exact_diff(self):
@@ -226,7 +226,7 @@ class GoalUpdatePlanTests(unittest.TestCase):
             second_result, _ = self.build(second, FakeApi(action_goal()), {"name": "Lead B"})
             self.assertNotEqual(first_result["plan"]["artifact"]["contentSha256"], second_result["plan"]["artifact"]["contentSha256"])
 
-    def test_contract_and_cli_expose_update_plan_but_not_apply(self):
+    def test_contract_and_cli_expose_update_plan_without_goal_level_apply(self):
         with tempfile.TemporaryDirectory() as root:
             self.assertTrue(validate("goal-update-spec", write_spec(root, {"name": "New"}))["valid"])
         from scripts.yandex_metrika_cli.app import parser

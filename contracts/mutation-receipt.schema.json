@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:anilau:yandex-metrika:mutation-receipt:v1",
+  "title": "Immutable result of one mutation attempt or reconciliation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "artifactType", "attemptId", "planSha256", "operation", "binding", "resource", "attemptedAt", "delivery", "readback", "finalState", "networkMutationCount", "reconcilesReceiptSha256", "measurementFollowUp", "contentSha256"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "artifactType": {"const": "mutation-receipt"},
+    "attemptId": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
+    "planSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "operation": {"enum": ["goal.create.action", "goal.create.url", "goal.update.action", "goal.update.url"]},
+    "binding": {"type": "object"},
+    "resource": {"type": "object"},
+    "attemptedAt": {"type": "string", "format": "date-time"},
+    "delivery": {"type": "object"},
+    "readback": {"type": "object"},
+    "finalState": {"enum": ["VERIFIED", "FAILED_SAFE", "UNRESOLVED"]},
+    "networkMutationCount": {"type": "integer", "minimum": 0, "maximum": 1},
+    "reconcilesReceiptSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "measurementFollowUp": {"type": "object"},
+    "contentSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}
