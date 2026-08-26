@@ -77,7 +77,7 @@ def create_context(project_root, input_path, *, counter, profile, site_url=None)
         try: public = inspect_public(website, counter=counter)
         except Exception as exc: public = {"mode": "public", "url": website, "error": type(exc).__name__, "limitations": ["Public inspection did not complete."]}
     goal_map = validate_goal_map(answers.get("goalMap"))
-    document = {"project": {"root": str(Path(project_root).resolve())}, "profileId": profile, "counterId": int(counter),
+    document = {"project": {"name": Path(project_root).resolve().name}, "profileId": profile, "counterId": int(counter),
                 "website": website, "business": {"model": model, "outcomes": outcomes, "timezone": answers.get("timezone"),
                 "currency": answers.get("currency"), "confirmedByUser": bool(answers.get("confirmedByUser")), "goalMap": goal_map},
                 "evidence": {"localSite": local, "publicSite": public},

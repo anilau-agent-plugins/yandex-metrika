@@ -1,6 +1,7 @@
 """Adaptive reports with normalized evidence and conservative recommendations."""
 
 from datetime import date, timedelta
+from pathlib import Path
 
 from .artifacts import ArtifactStore
 from .audit import default_period
@@ -87,10 +88,15 @@ def bind_baseline(path, profile, counter, context):
     baseline = ArtifactStore.read(path, "baseline-snapshot"); mismatches = []
     if baseline.get("profileId") != profile: mismatches.append("profileId")
     if int(baseline.get("counterId", 0)) != int(counter): mismatches.append("counterId")
+    context_sha = baseline.get("projectEvidenceSha256")
     context_ref = baseline.get("projectEvidenceRef")
-    if context_ref:
+    if context_sha:
+        if context_sha != context.get("contentSha256"): mismatches.append("contextSha256")
+    elif context_ref:
         try:
-            if ArtifactStore.read(context_ref, "project-profile").get("contentSha256") != context.get("contentSha256"): mismatches.append("contextSha256")
+            candidate = Path(context_ref)
+            if not candidate.is_absolute(): candidate = Path(path).parent.parent / "project-profiles" / candidate
+            if ArtifactStore.read(candidate, "project-profile").get("contentSha256") != context.get("contentSha256"): mismatches.append("contextSha256")
         except AdvisorError: mismatches.append("contextSha256")
     else: mismatches.append("contextSha256")
     if mismatches:
@@ -113,15 +119,15 @@ def create_report(api, project_root, *, profile, counter, context_artifact, date
     definitions = {"attribution": "lastsign", "currency": context["business"].get("currency"),
                    "durationDays": (date.fromisoformat(periods["current"]["date2"]) - date.fromisoformat(periods["current"]["date1"])).days + 1,
                    "completedDaysOnly": periods["excludesCurrentDay"]}
-    document = {"profileId": profile, "counterId": int(counter), "contextRef": str(context_artifact), "contextSha256": context["contentSha256"],
-                "baselineRef": str(baseline_artifact) if baseline_artifact is not None else None, "baselineSha256": baseline.get("contentSha256") if baseline else None,
+    document = {"profileId": profile, "counterId": int(counter), "contextRef": Path(context_artifact).name, "contextSha256": context["contentSha256"],
+                "baselineRef": Path(baseline_artifact).name if baseline_artifact is not None else None, "baselineSha256": baseline.get("contentSha256") if baseline else None,
                 "businessModel": context["business"]["model"], "periods": periods, "comparisonDefinitions": definitions,
                 "panels": panels, "summary": summary,
                 "limitations": ["Small samples, sampling, lag and limited disclosure can hide low-frequency segments.",
                                 "CPA, ROI and cost ratios reflect transmitted data and do not prove accounting profitability."],
                 **{key: advisory[key] for key in ("recommendationPolicy", "dataQuality", "signals", "recommendations", "observations", "dataGaps")}}
     store = ArtifactStore(project_root); result = store.write("business-report", document)
-    journal = store.write("journal-entry", {"operation": "report create", "profileId": profile, "counterId": int(counter), "result": "complete", "artifactRef": result["path"]})
+    journal = store.write("journal-entry", {"operation": "report create", "profileId": profile, "counterId": int(counter), "result": "complete", "artifactRef": Path(result["path"]).name})
     result["journalPath"] = journal["path"]
     return result
 

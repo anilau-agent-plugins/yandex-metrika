@@ -1,6 +1,7 @@
 """Evidence-first read-only baseline audit."""
 
 from datetime import date, timedelta
+from pathlib import Path
 from urllib.parse import urlparse
 
 from .artifacts import ArtifactStore
@@ -105,13 +106,15 @@ def baseline(api, project_root, *, profile, counter, context_artifact=None, toda
     if any(item["code"] == "TAG_NOT_CONFIRMED" for item in issues): recommendations.append("Verify the production tag and consent behavior before interpreting performance.")
     if not recommendations: recommendations.append("Use the adaptive report to identify the largest evidence-backed opportunity.")
     document = {"profileId": profile, "counterId": int(counter), "period": period, "providerEvidence": {"settings": settings, "goals": goals, "traffic": traffic}, "configurationAssessment": assessment,
-                "projectEvidenceRef": str(context_artifact) if context_artifact is not None else None, "findings": {"confirmedFacts": facts, "issues": issues, "assumptions": [], "ownerConfirmations": context.get("business") if context else None},
+                "projectEvidenceRef": Path(context_artifact).name if context_artifact is not None else None,
+                "projectEvidenceSha256": context.get("contentSha256") if context else None,
+                "findings": {"confirmedFacts": facts, "issues": issues, "assumptions": [], "ownerConfirmations": context.get("business") if context else None},
                 "recommendations": recommendations[:3], "completeness": "complete" if not issues else "partial",
                 "limitations": ["A baseline describes measurement readiness; it does not prove causes or business profitability."]}
     document["actionGuidance"] = build_measurement_guidance(document, context or {})
     store = ArtifactStore(project_root)
     result = store.write("baseline-snapshot", document)
     journal = store.write("journal-entry", {"operation": "audit baseline", "profileId": profile, "counterId": int(counter),
-                          "result": document["completeness"], "artifactRef": result["path"]})
+                          "result": document["completeness"], "artifactRef": Path(result["path"]).name})
     result["journalPath"] = journal["path"]
     return result

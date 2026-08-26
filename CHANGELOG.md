@@ -2,6 +2,7 @@
 
 ## Unreleased — подготовка 2.0.0
 
+- New project-profile, baseline, report and journal artifacts keep only portable project/file names; baseline-to-context binding now uses the immutable context SHA instead of an absolute local path.
 - Capability status now reports live compatibility per operation: only `goal.update.action` is live-verified; the three contract-tested paths remain explicitly unverified by live smoke.
 - Local site evidence distinguishes literal browser `reachGoal` calls from configured server-side Metrica targets, so recommendations ask for outbox/upload proof instead of falsely claiming the primary event is absent.
 - Baseline и business report теперь сериализуют CLI `Path`-аргументы в JSON-строки; добавлены регрессионные тесты WindowsPath для обоих артефактов.

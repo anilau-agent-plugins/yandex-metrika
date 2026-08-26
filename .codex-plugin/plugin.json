@@ -1,6 +1,6 @@
 {
   "name": "yandex-metrika",
-  "version": "2.0.0-rc.1+codex.20260826210854",
+  "version": "2.0.0-rc.1+codex.20260826211843",
   "description": "Yandex Metrica audits, business recommendations and protected action/URL goal changes for a controlled release-candidate test.",
   "author": {
     "name": "Eduard Volkov",

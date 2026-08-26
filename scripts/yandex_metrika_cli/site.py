@@ -33,7 +33,7 @@ def inspect_local(project_root, counter=None, max_files=2000, max_bytes=8 * 1024
         configured_events.update(ENV_TARGET.findall(text))
         configured_events.update(CONFIG_TARGET.findall(text))
         if matched or (counter_text and counter_text in text): findings.append({"file": str(path.relative_to(root)), "tagSignal": matched, "counterSignal": bool(counter_text and counter_text in text)})
-    return {"mode": "local", "projectRoot": str(root), "scannedFiles": scanned, "scannedBytes": consumed, "truncated": scanned >= max_files or consumed >= max_bytes, "findings": findings[:100], "literalReachGoalEvents": sorted(events), "configuredGoalEvents": sorted(configured_events)}
+    return {"mode": "local", "projectName": root.name, "scannedFiles": scanned, "scannedBytes": consumed, "truncated": scanned >= max_files or consumed >= max_bytes, "findings": findings[:100], "literalReachGoalEvents": sorted(events), "configuredGoalEvents": sorted(configured_events)}
 
 
 def inspect_public(url, counter=None):

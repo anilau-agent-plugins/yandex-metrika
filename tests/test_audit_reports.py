@@ -36,7 +36,9 @@ class AuditReportTests(unittest.TestCase):
             result = baseline(FakeApi(), Path(root), profile="main", counter=1, context_artifact=context_path, today=date(2026, 8, 16))
             self.assertTrue(Path(result["path"]).exists()); self.assertTrue(Path(result["journalPath"]).exists())
             self.assertEqual("complete", result["artifact"]["completeness"])
-            self.assertEqual(str(context_path), result["artifact"]["projectEvidenceRef"])
+            self.assertEqual(context_path.name, result["artifact"]["projectEvidenceRef"])
+            self.assertEqual(ArtifactStore.read(context_path, "project-profile")["contentSha256"], result["artifact"]["projectEvidenceSha256"])
+            self.assertNotIn(str(Path(root).resolve()), json.dumps(result["artifact"]))
 
     def test_unconfirmed_context_does_not_use_goal_for_business_advice(self):
         with tempfile.TemporaryDirectory() as root:
@@ -50,7 +52,8 @@ class AuditReportTests(unittest.TestCase):
             context_path = Path(context(root, goal_map=goal_map))
             result = create_report(FakeApi(), Path(root), profile="main", counter=1, context_artifact=context_path, date1="2026-07-01", date2="2026-07-30")
             self.assertIn("primary-goal-sources", [item["name"] for item in result["artifact"]["panels"]])
-            self.assertEqual(str(context_path), result["artifact"]["contextRef"])
+            self.assertEqual(context_path.name, result["artifact"]["contextRef"])
+            self.assertNotIn(str(Path(root).resolve()), json.dumps(result["artifact"]))
 
     def test_ecommerce_is_conditional(self):
         with tempfile.TemporaryDirectory() as root:
