@@ -23,12 +23,14 @@ BEFORE = {
     "id": 42,
     "name": "Заявка",
     "type": "action",
+    "status": "Active",
     "conditions": [{"type": "exact", "url": "lead_sent"}],
 }
 AFTER = {
     "id": 42,
     "name": "Квалифицированная заявка",
     "type": "action",
+    "status": "Active",
     "conditions": [{"type": "exact", "url": "qualified_lead"}],
 }
 BINDING = {
@@ -88,6 +90,19 @@ class MutationPlanTests(unittest.TestCase):
             self.assertNotIn(BINDING["client_id"], serialized)
             self.assertNotIn("token", serialized.lower())
             self.assertNotIn(str(Path(root).resolve()), serialized)
+
+    def test_request_preview_uses_exact_provider_integer_favorite(self):
+        with tempfile.TemporaryDirectory() as root:
+            snapshot = create_live_snapshot(
+                root, **BINDING, resource_type="goal", resource_id=42,
+                normalized_state={**BEFORE, "is_favorite": False}, evidence_at=NOW,
+            )
+            plan = create_mutation_plan(
+                root, operation="goal.update.action", snapshot_path=snapshot["path"],
+                after={**AFTER, "is_favorite": True}, created_at=NOW, **BINDING,
+            )
+            self.assertIs(plan["artifact"]["after"]["is_favorite"], True)
+            self.assertEqual(1, plan["artifact"]["requestPreview"]["goal"]["is_favorite"])
 
     def test_tampering_is_detected(self):
         with tempfile.TemporaryDirectory() as root:

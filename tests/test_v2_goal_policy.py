@@ -67,7 +67,7 @@ class V2GoalPolicyTests(unittest.TestCase):
         with self.assertRaises(AdvisorError) as raised:
             validate_goal_candidate("goal.create.action", create)
         self.assertEqual("V2_FIELD_NOT_ALLOWED", raised.exception.code)
-        update = {"id": 0, "name": "Lead", "type": "action", "conditions": [{"type": "exact", "url": "lead"}]}
+        update = {"id": 0, "name": "Lead", "type": "action", "status": "Active", "conditions": [{"type": "exact", "url": "lead"}]}
         with self.assertRaises(AdvisorError) as raised:
             validate_goal_candidate("goal.update.action", update)
         self.assertEqual("GOAL_ID_INVALID", raised.exception.code)

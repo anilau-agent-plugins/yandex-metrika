@@ -20,7 +20,7 @@ class CliReleaseTests(unittest.TestCase):
         result, document = self.run_cli("doctor", "--json")
         self.assertEqual(["GET"], document["data"]["readOnlyPolicy"]["allowedMethods"])
         self.assertEqual("release-candidate", document["data"]["protectedGoalMutationStage"]["maturity"])
-        self.assertFalse(document["data"]["protectedGoalMutationStage"]["liveCompatibilityVerified"])
+        self.assertTrue(document["data"]["protectedGoalMutationStage"]["liveCompatibilityVerified"])
 
     def test_no_placeholders_or_cache_in_release_tree(self):
         text_extensions = {".md", ".json", ".yaml", ".py", ".ps1", ".sh"}
@@ -51,6 +51,12 @@ class CliReleaseTests(unittest.TestCase):
         self.assertEqual(codex["version"].split("+", 1)[0], claude["version"])
         self.assertEqual("MIT", codex["license"])
         self.assertEqual("MIT", claude["license"])
+
+    def test_launchers_force_utf8_json_output(self):
+        powershell = (ROOT / "scripts" / "yandex-metrika.ps1").read_text(encoding="utf-8")
+        self.assertIn("$env:PYTHONUTF8 = '1'", powershell)
+        shell = (ROOT / "scripts" / "yandex-metrika.sh").read_text(encoding="utf-8")
+        self.assertIn("PYTHONUTF8=1", shell)
 
     def test_public_free_positioning_and_relevant_cross_promotion(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

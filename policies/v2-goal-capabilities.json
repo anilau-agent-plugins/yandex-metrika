@@ -30,16 +30,16 @@
       "method": "PUT",
       "endpointTemplate": "/management/v1/counter/{counterId}/goal/{goalId}",
       "goalType": "action",
-      "allowedFields": ["id", "name", "type", "conditions", "default_price", "is_favorite"],
-      "requiredFields": ["id", "name", "type", "conditions"],
+      "allowedFields": ["id", "name", "type", "conditions", "default_price", "is_favorite", "status"],
+      "requiredFields": ["id", "name", "type", "conditions", "status"],
       "conditionTypes": ["exact"]
     },
     "goal.update.url": {
       "method": "PUT",
       "endpointTemplate": "/management/v1/counter/{counterId}/goal/{goalId}",
       "goalType": "url",
-      "allowedFields": ["id", "name", "type", "conditions", "default_price", "is_favorite"],
-      "requiredFields": ["id", "name", "type", "conditions"],
+      "allowedFields": ["id", "name", "type", "conditions", "default_price", "is_favorite", "status"],
+      "requiredFields": ["id", "name", "type", "conditions", "status"],
       "conditionTypes": ["contain", "exact", "start"]
     }
   },

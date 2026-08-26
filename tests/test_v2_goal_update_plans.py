@@ -61,6 +61,7 @@ def action_goal(**overrides):
         "conditions": [{"type": "exact", "url": "lead_sent"}],
         "default_price": 0,
         "is_favorite": True,
+        "status": "Active",
     }
     value.update(overrides)
     return value
@@ -74,6 +75,7 @@ def url_goal(**overrides):
         "goal_source": "user",
         "conditions": [{"type": "contain", "url": "/thank-you"}],
         "is_favorite": False,
+        "status": "Active",
     }
     value.update(overrides)
     return value
@@ -148,6 +150,16 @@ class GoalUpdatePlanTests(unittest.TestCase):
             self.assertEqual(context_bytes, Path(context["path"]).read_bytes())
             self.assertTrue(result["applyAvailable"])
             self.assertFalse(result["networkMutationPerformed"])
+
+    def test_provider_integer_favorite_is_normalized_before_planning(self):
+        with tempfile.TemporaryDirectory() as root:
+            result, _ = self.build(root, FakeApi(action_goal(is_favorite=0)), {"favorite": True})
+            self.assertIs(result["before"]["is_favorite"], False)
+            self.assertIs(result["after"]["is_favorite"], True)
+            self.assertEqual(["is_favorite"], [item["field"] for item in result["diff"]])
+            warning_codes = [item["code"] for item in result["plan"]["artifact"]["warnings"]]
+            self.assertIn("CONFIRMED_PRIMARY_GOAL_METADATA_CHANGE", warning_codes)
+            self.assertNotIn("CONFIRMED_PRIMARY_GOAL_CHANGE", warning_codes)
 
     def test_url_update_preserves_type_and_builds_exact_diff(self):
         with tempfile.TemporaryDirectory() as root:

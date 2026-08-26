@@ -9,6 +9,7 @@ from .errors import AdvisorError, EXIT_NETWORK
 from .mutation_contracts import capability, request_body
 
 BASE = "https://api-metrika.yandex.net"
+MAX_PROVIDER_ERROR_TEXT = 512
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -54,11 +55,19 @@ class MutationTransport:
         except urllib.error.HTTPError as exc:
             if 300 <= int(exc.code) < 400:
                 raise AdvisorError("MUTATION_REDIRECT_BLOCKED", "Mutation redirects are forbidden by the capability registry.", EXIT_NETWORK) from exc
+            details = {"status": int(exc.code)}
+            raw = exc.read(self.max_response_bytes + 1) if getattr(exc, "fp", None) is not None else b""
+            if len(raw) <= self.max_response_bytes:
+                try:
+                    payload = json.loads(raw.decode("utf-8")) if raw else None
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    payload = None
+                details.update(_provider_error_details(payload))
             raise AdvisorError(
                 "MUTATION_REJECTED_BY_PROVIDER",
                 f"Yandex API rejected the mutation with HTTP {exc.code}.",
                 EXIT_NETWORK,
-                details={"status": int(exc.code)},
+                details=details,
             ) from exc
         except AdvisorError:
             raise
@@ -69,3 +78,26 @@ class MutationTransport:
                 EXIT_NETWORK,
                 details={"reason": type(exc).__name__},
             ) from exc
+
+
+def _bounded_text(value):
+    if not isinstance(value, str):
+        return None
+    normalized = " ".join(value.split())
+    return normalized[:MAX_PROVIDER_ERROR_TEXT] or None
+
+
+def _provider_error_details(payload):
+    """Keep only bounded provider diagnostics; never persist a raw body or headers."""
+    if not isinstance(payload, dict):
+        return {}
+    errors = payload.get("errors")
+    first = errors[0] if isinstance(errors, list) and errors and isinstance(errors[0], dict) else payload
+    code = _bounded_text(first.get("error_type") or first.get("code"))
+    message = _bounded_text(first.get("message") or payload.get("message"))
+    result = {}
+    if code:
+        result["providerErrorCode"] = code
+    if message:
+        result["providerErrorMessage"] = message
+    return result

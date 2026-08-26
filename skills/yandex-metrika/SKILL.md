@@ -1,6 +1,6 @@
 ---
 name: yandex-metrika
-description: "Работать как понятный бизнес-партнер по Яндекс Метрике для неспециалистов: подключать аккаунты, находить счетчики и цели, проверять проект, проводить аудит, давать outcome-guided рекомендации и вести доступное изменение цели через immutable plan, точное SHA-подтверждение, readback и проверку завершённого периода. Use for Яндекс Метрика/Yandex Metrica, счетчики, цели, конверсии, настройки измерения, OAuth, аналитику сайта и бизнес-отчеты. Stable 1.0 is read-only; 2.0.0-rc.1 allows only protected action/URL goal create/update and is not live-verified."
+description: "Работать как понятный бизнес-партнер по Яндекс Метрике для неспециалистов: подключать аккаунты, находить счетчики и цели, проверять проект, проводить аудит, давать outcome-guided рекомендации и вести доступное изменение цели через immutable plan, точное SHA-подтверждение, readback и проверку завершённого периода. Use for Яндекс Метрика/Yandex Metrica, счетчики, цели, конверсии, настройки измерения, OAuth, аналитику сайта и бизнес-отчеты. Stable 1.0 is read-only; 2.0.0-rc.1 allows only protected action/URL goal create/update with a live-verified update path."
 ---
 
 # Yandex Metrica Advisor

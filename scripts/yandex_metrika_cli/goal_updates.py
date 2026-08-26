@@ -79,7 +79,17 @@ def _current_candidate(goal):
     if "default_price" in goal:
         candidate["default_price"] = goal["default_price"]
     if "is_favorite" in goal:
-        candidate["is_favorite"] = goal["is_favorite"]
+        favorite = goal["is_favorite"]
+        if isinstance(favorite, bool):
+            candidate["is_favorite"] = favorite
+        elif isinstance(favorite, int) and favorite in {0, 1}:
+            candidate["is_favorite"] = bool(favorite)
+        else:
+            _fail("GOAL_FAVORITE_INVALID", "Yandex returned an unsupported favorite flag.")
+    status = goal.get("status")
+    if status != "Active":
+        _fail("GOAL_STATUS_NOT_PRESERVABLE", "The live goal status cannot be safely echoed by the stage 8 update allowlist.", status=status)
+    candidate["status"] = status
     return validate_goal_candidate(f"goal.update.{goal_type}", candidate)["normalizedCandidate"]
 
 
@@ -157,10 +167,15 @@ def update_goal_plan(api, auth, project_root, *, profile_id, counter, goal, spec
     is_primary = primary_goal_id == selected_goal
     definition_changed = current.get("conditions") != after.get("conditions")
     warnings = []
-    if is_primary:
+    if is_primary and definition_changed:
         warnings.append({
             "code": "CONFIRMED_PRIMARY_GOAL_CHANGE",
             "message": "This changes a user-confirmed primary business goal and can make old and new periods incompatible.",
+        })
+    elif is_primary:
+        warnings.append({
+            "code": "CONFIRMED_PRIMARY_GOAL_METADATA_CHANGE",
+            "message": "This changes display metadata of the confirmed primary goal; its firing definition and historical comparability stay unchanged.",
         })
     if definition_changed:
         warnings.append({"code": "HISTORICAL_DEFINITION_DISCONTINUITY"})
@@ -180,7 +195,7 @@ def update_goal_plan(api, auth, project_root, *, profile_id, counter, goal, spec
         snapshot_path=snapshot["path"],
         after=after,
         created_at=created_at,
-        policy_decisions=["live-goal-read", "goal-type-preserved", "single-goal-only", "goal-map-read-only"],
+        policy_decisions=["live-goal-read", "goal-type-preserved", "live-active-status-echoed", "single-goal-only", "goal-map-read-only"],
         warnings=warnings,
         business_context={
             "reason": spec["businessReason"].strip(),

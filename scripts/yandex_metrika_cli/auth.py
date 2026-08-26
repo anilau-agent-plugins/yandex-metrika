@@ -36,7 +36,7 @@ class AuthService:
                 "metrika:write": "Technically permits changes and uploads in Yandex Metrica; requested now for version 2.",
                 "passport:business": "Required only for an organization login." if organization else "Not requested.",
             },
-            "pluginCapability": "Version 2.0.0-rc.1 keeps all v1 analytics GET-only and permits only protected action/URL goal apply after a fresh immutable plan and exact SHA confirmation; live API compatibility is not yet verified.",
+            "pluginCapability": "Version 2.0.0-rc.1 keeps all v1 analytics GET-only and permits only protected action/URL goal apply after a fresh immutable plan and exact SHA confirmation; controlled live update and readback are verified.",
             "futureConfirmation": "OAuth consent will never authorize a specific future change; version 2 will require an immutable plan and exact SHA-256 confirmation.",
         }
 
@@ -127,7 +127,7 @@ class AuthService:
         counters = self.transport.request("GET", "https://api-metrika.yandex.net/management/v1/counters?per_page=1000", headers={"Authorization": f"OAuth {token}"})
         return {"profile": self.public(profile), "identityVerified": True, "readCapabilityVerified": True,
                 "writeScope": profile.get("writeReadiness", "declared-not-remotely-verifiable"), "v1MutationCapability": False,
-                "v2GoalMutationStage": {"maturity": "local-development", "applyAvailable": True, "liveCompatibilityVerified": False},
+                "v2GoalMutationStage": {"maturity": "release-candidate", "applyAvailable": True, "liveCompatibilityVerified": True},
                 "counters": [{"id": item.get("id"), "name": item.get("name"), "permission": item.get("permission")} for item in counters.get("counters", [])]}
 
     def mark_write_verified(self, profile_id):

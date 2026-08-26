@@ -9,9 +9,8 @@ from pathlib import Path
 from .artifacts import ArtifactStore, content_hash
 from .errors import AdvisorError
 from .goal_changes import _counter_access, _normalize_goal_collection
-from .goal_policy import validate_goal_candidate
 from .goal_updates import _current_candidate
-from .mutation_contracts import capability
+from .mutation_contracts import capability, request_body
 from .mutation_plans import (
     _iso, _journal, _write_immutable, confirmation_phrase, identity_binding, mutation_lock,
     read_mutation_artifact, verify_plan_confirmation,
@@ -84,10 +83,8 @@ def _current_state(api, plan, profile_id):
 def _normalize_actual(goal):
     if not isinstance(goal, dict) or goal.get("type") not in {"action", "url"}:
         return None
-    operation = f"goal.update.{goal['type']}"
-    candidate = {key: goal[key] for key in ("id", "name", "type", "conditions", "default_price", "is_favorite") if key in goal}
     try:
-        return validate_goal_candidate(operation, candidate)["normalizedCandidate"]
+        return _current_candidate(goal)
     except AdvisorError:
         return None
 
@@ -184,6 +181,8 @@ def apply_plan(api, auth, project_root, *, plan_path, confirmation, context_path
         _assert_not_attempted(project_root, plan["contentSha256"])
         profile, token, permission = _profile_binding(auth, api, plan)
         current = _current_state(api, plan, profile_id)
+        if plan.get("requestPreview") != request_body(plan["operation"], plan["after"]):
+            raise AdvisorError("PLAN_REQUEST_PREVIEW_MISMATCH", "The exact provider request no longer matches the immutable plan preview.")
         verify_plan_confirmation(
             plan_path,
             confirmation=confirmation,
@@ -213,6 +212,9 @@ def apply_plan(api, auth, project_root, *, plan_path, confirmation, context_path
                 "providerStatus": exc.details.get("status"),
                 "errorCode": exc.code,
             }
+            for key in ("providerErrorCode", "providerErrorMessage"):
+                if key in exc.details:
+                    delivery[key] = exc.details[key]
         except Exception as exc:
             error = AdvisorError("DELIVERY_UNKNOWN_RECONCILIATION_REQUIRED", "An unexpected local failure occurred after delivery may have started; do not retry.")
             delivery = {"state": "UNKNOWN", "providerStatus": None, "errorCode": error.code, "reason": type(exc).__name__}
@@ -264,7 +266,7 @@ def reconcile_receipt(api, auth, project_root, *, receipt_path, reconciled_at=No
     marker = {"attemptId": receipt["attemptId"], "attemptedAt": receipt["attemptedAt"]}
     result = _write_receipt(
         project_root, plan, marker,
-        delivery={"state": receipt["delivery"]["state"], "providerStatus": receipt["delivery"].get("providerStatus")},
+        delivery={key: receipt["delivery"][key] for key in ("state", "providerStatus", "errorCode", "providerErrorCode", "providerErrorMessage") if key in receipt["delivery"]},
         readback=readback, final_state=final_state, mutation_count=0,
         reconciles=receipt["contentSha256"], at=reconciled_at or datetime.now(timezone.utc),
     )

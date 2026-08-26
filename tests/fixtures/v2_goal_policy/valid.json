@@ -23,6 +23,7 @@
       "id": 42,
       "name": "Подтверждённая заявка",
       "type": "action",
+      "status": "Active",
       "conditions": [{"type": "exact", "url": "qualified_lead"}]
     }
   },
@@ -32,6 +33,7 @@
       "id": 43,
       "name": "Успешная оплата",
       "type": "url",
+      "status": "Active",
       "conditions": [{"type": "exact", "url": "https://example.com/payment/success"}]
     }
   }

@@ -88,9 +88,9 @@ def execute(args):
     if args.group == "version": return "version", "ready", {"version": __version__}
     if args.group == "runtime": return f"runtime {args.command}", "ready", detect() if args.command == "detect" else install_guide()
     if args.group == "doctor":
-        result = detect(); result["readOnlyPolicy"] = {"allowedMethods": ["GET"], "mutationsAvailable": False}; result["protectedGoalMutationStage"] = {"maturity": "release-candidate", "operations": sorted(CAPABILITIES), "liveCompatibilityVerified": False}; return "doctor", "ready" if result["python"]["supported"] else "blocked", result
+        result = detect(); result["readOnlyPolicy"] = {"allowedMethods": ["GET"], "mutationsAvailable": False}; result["protectedGoalMutationStage"] = {"maturity": "release-candidate", "operations": sorted(CAPABILITIES), "liveCompatibilityVerified": True}; return "doctor", "ready" if result["python"]["supported"] else "blocked", result
     if args.group == "capabilities":
-        result = {"stage": 7, "maturity": "release-candidate", "operations": [{"operation": item.operation, "method": item.method, "singleAttempt": True} for item in CAPABILITIES.values()], "deletes": False, "bulk": False, "liveCompatibilityVerified": False}
+        result = {"stage": 8, "maturity": "release-candidate", "operations": [{"operation": item.operation, "method": item.method, "singleAttempt": True} for item in CAPABILITIES.values()], "deletes": False, "bulk": False, "liveCompatibilityVerified": True}
         return "capabilities status", "ready", result
     if args.group == "contracts": return "contracts validate", "ready", validate(args.schema, args.input)
     if args.group == "site": return "site inspect", "ready", inspect_local(args.project_root, args.counter) if args.project_root else inspect_public(args.url, args.counter)

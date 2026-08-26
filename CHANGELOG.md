@@ -2,6 +2,14 @@
 
 ## Unreleased — подготовка 2.0.0
 
+- Этап 8 подтверждён live: один точно подтверждённый PUT сделал цель `is_favorite`, а независимый GET-readback совпал с ожидаемым SHA; автоматических повторов не было.
+- Live provider rejection `invalid_json` for `goal.is_favorite` confirmed that this endpoint requires documented `0|1`; plans now keep strict local booleans but display and send the exact integer wire format, with a pre-network preview equality check.
+- Новый update-plan сохраняет live `status: Active` в snapshot, целевом состоянии и точном request preview; status нельзя менять через spec, а другие значения блокируются fail-closed.
+- Отклонённые mutation-ответы сохраняют только ограниченные структурированные код и сообщение Яндекса, без raw body, заголовков и credentials.
+- Mutation readback нормализует provider-формат `is_favorite: 0|1`, поэтому failed-safe квитанция содержит SHA независимо прочитанного состояния.
+- Первый live read-only preflight этапа 8 выявил и исправил Windows encoding failure: PowerShell launcher теперь принудительно включает UTF-8 для русских данных API.
+- Live goal preflight нормализует документированный provider-формат `is_favorite: 0|1` в строгий boolean typed plan; произвольные значения остаются заблокированы.
+- Изменение только display metadata основной цели больше не получает ложное предупреждение о разрыве сопоставимости определения и истории.
 - Выполнен этап 7: версия повышена до `2.0.0-rc.1`; добавлен release-candidate gate для Python 3.10–3.13 на Windows, macOS и Linux, проверка обоих launcher и package-hygiene тест без credentials/runtime data.
 - Выполнен этап 1: зафиксированы четыре будущие операции для целей `action` и `url`, разрешённые поля и условия, официальные источники и явные запреты.
 - Добавлена локальная fail-closed проверка корректных и некорректных кандидатов без CLI-команд записи и без сетевых mutation-запросов.

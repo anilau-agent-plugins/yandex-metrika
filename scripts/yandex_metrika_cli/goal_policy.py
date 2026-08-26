@@ -88,6 +88,8 @@ def validate_goal_candidate(operation, payload):
         _validate_price(payload["default_price"])
     if "is_favorite" in payload and not isinstance(payload["is_favorite"], bool):
         _reject("GOAL_FAVORITE_INVALID", "Favorite flag must be boolean.")
+    if "status" in payload and payload["status"] != "Active":
+        _reject("GOAL_STATUS_NOT_PRESERVABLE", "Stage 8 can only echo the live Active status during an update; status changes are forbidden.")
 
     conditions = payload.get("conditions")
     if not isinstance(conditions, list) or len(conditions) != 1 or not isinstance(conditions[0], dict):

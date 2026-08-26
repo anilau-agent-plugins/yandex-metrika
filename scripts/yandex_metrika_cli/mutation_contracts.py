@@ -41,4 +41,9 @@ def request_body(operation, candidate):
     normalized = validate_goal_candidate(operation, candidate)["normalizedCandidate"]
     if registered.resource_mode == "create" and "id" in normalized:
         raise AdvisorError("PLAN_RESOURCE_MISMATCH", "A create request cannot contain an existing goal ID.")
-    return {"goal": normalized}
+    provider_goal = dict(normalized)
+    if "is_favorite" in provider_goal:
+        # Live Management API accepts the documented 0/1 representation here,
+        # while the local contract remains a strict boolean.
+        provider_goal["is_favorite"] = int(provider_goal["is_favorite"])
+    return {"goal": provider_goal}

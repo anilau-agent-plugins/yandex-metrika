@@ -13,6 +13,7 @@ from pathlib import Path
 from .artifacts import canonical, content_hash
 from .errors import AdvisorError
 from .goal_policy import validate_goal_candidate
+from .mutation_contracts import request_body
 from .paths import project_data_path
 
 PLAN_TTL = timedelta(minutes=30)
@@ -197,7 +198,7 @@ def create_mutation_plan(project_root, *, operation, snapshot_path, after, profi
         "before": before,
         "after": validation["normalizedCandidate"],
         "diff": _diff(before, after),
-        "requestPreview": {"goal": validation["normalizedCandidate"]},
+        "requestPreview": request_body(operation, validation["normalizedCandidate"]),
         "preconditions": ["binding-unchanged", "source-state-unchanged", "plan-not-expired", "exact-sha-confirmation"],
         "policyDecisions": ["stage1-goal-policy-accepted", "network-disabled", "single-resource-only", *(policy_decisions or [])],
         "warnings": list(warnings or []),
