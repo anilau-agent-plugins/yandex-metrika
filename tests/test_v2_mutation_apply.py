@@ -114,7 +114,7 @@ class MutationApplyTests(unittest.TestCase):
         plan = update_goal_plan(api, FakeAuth(), root, profile_id="business", counter=123, goal=42, spec_path=update_spec(root), context_path=ctx["path"], created_at=NOW)["plan"]
         return plan, ctx
 
-    def test_network_registry_exactly_matches_attested_offline_policy(self):
+    def test_network_registry_exactly_matches_attested_goal_policy(self):
         policy = capability_registry()["operations"]
         self.assertEqual(set(policy), set(CAPABILITIES))
         for operation, registered in CAPABILITIES.items():

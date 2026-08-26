@@ -1,4 +1,4 @@
-"""Read-live and prepare an immutable offline plan for one existing goal."""
+"""Read live state and prepare an immutable protected plan for one existing goal."""
 
 import json
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 from .api import counter_id as validated_counter_id, goal_id as validated_goal_id
 from .artifacts import ArtifactStore
 from .errors import AdvisorError
-from .goal_changes import _counter_access, _site_requirement, analyze_duplicates
+from .goal_changes import PROVEN_WRITE_READINESS, _counter_access, _site_requirement, analyze_duplicates
 from .goal_policy import CONTROL_CHARACTER, EMAIL, PHONE, SECRET_ASSIGNMENT, SENSITIVE_URL_VALUE, validate_goal_candidate
 from .mutation_plans import create_live_snapshot, create_mutation_plan
 
@@ -35,7 +35,7 @@ def _read_spec(path):
     if value["schemaVersion"] != 1 or value["artifactType"] != "goal-update-spec":
         _fail("GOAL_UPDATE_SPEC_INVALID", "Goal update input has an unsupported contract version or type.")
     if value["expectedGoalType"] not in {"action", "url"}:
-        _fail("GOAL_TYPE_NOT_ALLOWED", "Stage 4 supports only JavaScript event and page URL goals.")
+        _fail("GOAL_TYPE_NOT_ALLOWED", "Version 2.0 supports only JavaScript event and page URL goals.")
     if not isinstance(value["goalId"], int) or isinstance(value["goalId"], bool) or value["goalId"] <= 0:
         _fail("GOAL_ID_INVALID", "Goal ID must be a positive integer.")
     reason = value["businessReason"]
@@ -66,10 +66,10 @@ def _current_candidate(goal):
     if not isinstance(goal, dict):
         _fail("GOAL_LIVE_STATE_INVALID", "Yandex did not return a valid goal object.")
     if goal.get("goal_source") not in {None, "user"}:
-        _fail("GOAL_PROVIDER_MANAGED", "Automatically managed goals are outside the stage 4 update allowlist.")
+        _fail("GOAL_PROVIDER_MANAGED", "Automatically managed goals are outside the protected update allowlist.")
     goal_type = goal.get("type")
     if goal_type not in {"action", "url"}:
-        _fail("GOAL_TYPE_NOT_ALLOWED", "Only JavaScript event and page URL goals can be changed in stage 4.")
+        _fail("GOAL_TYPE_NOT_ALLOWED", "Version 2.0 can change only JavaScript event and page URL goals.")
     candidate = {
         "id": goal.get("id"),
         "name": goal.get("name"),
@@ -88,7 +88,7 @@ def _current_candidate(goal):
             _fail("GOAL_FAVORITE_INVALID", "Yandex returned an unsupported favorite flag.")
     status = goal.get("status")
     if status != "Active":
-        _fail("GOAL_STATUS_NOT_PRESERVABLE", "The live goal status cannot be safely echoed by the stage 8 update allowlist.", status=status)
+        _fail("GOAL_STATUS_NOT_PRESERVABLE", "The live goal status cannot be safely preserved by the protected update allowlist.", status=status)
     candidate["status"] = status
     return validate_goal_candidate(f"goal.update.{goal_type}", candidate)["normalizedCandidate"]
 
@@ -181,13 +181,13 @@ def update_goal_plan(api, auth, project_root, *, profile_id, counter, goal, spec
         warnings.append({"code": "HISTORICAL_DEFINITION_DISCONTINUITY"})
     if duplicates["similar"]:
         warnings.append({"code": "SIMILAR_GOALS_REQUIRE_REVIEW", "matches": duplicates["similar"]})
-    if profile.get("writeReadiness") != "verified":
+    if profile.get("writeReadiness") not in PROVEN_WRITE_READINESS:
         warnings.append({"code": "WRITE_SCOPE_DECLARED_NOT_PROVEN"})
     site_requirement = _site_requirement(selected_counter, after)
     verification = {
         "providerReadback": f"Read goal {selected_goal} directly and compare its normalized state with the complete planned target.",
         "siteCheck": site_requirement,
-        "measurementCheck": "After a future apply, compare only periods whose goal definitions are compatible.",
+        "measurementCheck": "After apply, compare only periods whose goal definitions are compatible.",
     }
     plan = create_mutation_plan(
         project_root,

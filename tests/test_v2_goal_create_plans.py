@@ -21,6 +21,11 @@ class FakeAuth:
         "writeReadiness": "declared-not-remotely-verifiable",
     }
 
+    def __init__(self, write_readiness=None):
+        self.profile = dict(type(self).profile)
+        if write_readiness is not None:
+            self.profile["writeReadiness"] = write_readiness
+
     def resolve(self, profile_id=None):
         if profile_id != self.profile["id"]:
             raise AssertionError("unexpected profile")
@@ -79,7 +84,7 @@ def url_spec(**overrides):
 
 
 class GoalCreatePlanTests(unittest.TestCase):
-    def test_action_business_request_becomes_offline_protected_plan(self):
+    def test_action_business_request_becomes_protected_plan(self):
         with tempfile.TemporaryDirectory() as root:
             api = FakeApi()
             spec_path = write_spec(root, action_spec())
@@ -96,7 +101,7 @@ class GoalCreatePlanTests(unittest.TestCase):
             self.assertFalse(result["networkMutationPerformed"])
             self.assertIn("has not changed", result["userExplanation"]["warning"])
 
-    def test_url_business_request_becomes_offline_protected_plan(self):
+    def test_url_business_request_becomes_protected_plan(self):
         with tempfile.TemporaryDirectory() as root:
             result = create_goal_plan(FakeApi(), FakeAuth(), root, profile_id="business", counter="123", spec_path=write_spec(root, url_spec()), created_at=NOW)
             plan = read_mutation_artifact(result["plan"]["path"], "mutation-plan")
@@ -104,6 +109,15 @@ class GoalCreatePlanTests(unittest.TestCase):
             self.assertEqual({"type": "contain", "url": "/thank-you"}, plan["after"]["conditions"][0])
             self.assertEqual("page-view", plan["siteRequirement"]["kind"])
             self.assertIn("goal-collection", plan["resource"]["type"])
+
+    def test_successful_live_write_readiness_removes_unproven_scope_warning(self):
+        with tempfile.TemporaryDirectory() as root:
+            result = create_goal_plan(
+                FakeApi(), FakeAuth("verified-by-successful-goal-mutation-readback"), root,
+                profile_id="business", counter=123, spec_path=write_spec(root, action_spec()), created_at=NOW,
+            )
+            warning_codes = [item["code"] for item in result["plan"]["artifact"]["warnings"]]
+            self.assertNotIn("WRITE_SCOPE_DECLARED_NOT_PROVEN", warning_codes)
 
     def test_exact_semantic_duplicate_is_blocked_before_artifacts(self):
         existing = [{"id": 7, "name": "Old lead", "type": "action", "conditions": [{"type": "exact", "url": "lead_form_sent"}]}]

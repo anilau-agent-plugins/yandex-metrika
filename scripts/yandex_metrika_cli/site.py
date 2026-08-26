@@ -39,7 +39,7 @@ def inspect_local(project_root, counter=None, max_files=2000, max_bytes=8 * 1024
 def inspect_public(url, counter=None):
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password: raise AdvisorError("SITE_URL_INVALID", "Public site inspection requires an HTTPS URL without credentials.")
-    request = urllib.request.Request(url, headers={"User-Agent": "YandexMetricaAdvisor/1.0"}, method="GET")
+    request = urllib.request.Request(url, headers={"User-Agent": "YandexMetricaAdvisor/2.0"}, method="GET")
     with urllib.request.urlopen(request, timeout=20) as response:
         raw = response.read(1024 * 1024 + 1)
     if len(raw) > 1024 * 1024: raise AdvisorError("SITE_RESPONSE_TOO_LARGE", "Public page exceeded the 1 MiB inspection limit.")

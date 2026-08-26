@@ -16,13 +16,16 @@ class CliReleaseTests(unittest.TestCase):
 
     def test_version_and_doctor(self):
         result, document = self.run_cli("version", "--json")
-        self.assertEqual(0, result.returncode); self.assertEqual("2.0.0-rc.1", document["data"]["version"])
+        self.assertEqual(0, result.returncode); self.assertEqual("2.0.0", document["data"]["version"])
         result, document = self.run_cli("doctor", "--json")
         self.assertEqual(["GET"], document["data"]["readOnlyPolicy"]["allowedMethods"])
-        self.assertEqual("release-candidate", document["data"]["protectedGoalMutationStage"]["maturity"])
-        compatibility = document["data"]["protectedGoalMutationStage"]["liveCompatibility"]
-        self.assertEqual(["goal.update.action"], compatibility["verifiedOperations"])
-        self.assertFalse(compatibility["allOperationsVerified"])
+        self.assertEqual("stable", document["data"]["protectedGoalMutations"]["maturity"])
+        compatibility = document["data"]["protectedGoalMutations"]["liveCompatibility"]
+        self.assertEqual([
+            "goal.create.action", "goal.create.url", "goal.update.action", "goal.update.url",
+        ], compatibility["verifiedOperations"])
+        self.assertEqual([], compatibility["unverifiedOperations"])
+        self.assertTrue(compatibility["allOperationsVerified"])
 
     def test_no_placeholders_or_cache_in_release_tree(self):
         text_extensions = {".md", ".json", ".yaml", ".py", ".ps1", ".sh"}
@@ -32,6 +35,9 @@ class CliReleaseTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8", errors="ignore")
                 self.assertNotIn("[" + "TODO:", text, str(path))
                 self.assertNotIn("YANDEX_METRIKA_OAUTH" + "_TOKEN=", text, str(path))
+                self.assertNotRegex(text, r"(?i)[A-Z]:\\(?:Users|dev)\\", str(path))
+                self.assertNotRegex(text, r"y0_[A-Za-z0-9_-]{20,}", str(path))
+                self.assertNotIn("release" + "-candidate", text.lower(), str(path))
 
     def test_package_contains_no_credentials_or_runtime_data(self):
         forbidden_names = {"credentials.json", "profiles.json", "active-profile", "token", "token.txt", "secrets.json"}

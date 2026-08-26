@@ -36,4 +36,4 @@
 
 Не добавлять причину изменения, которой нет в evidence. Не обещать рост и не называть корреляцию причиной. Для каждой карточки сохранить противопоказания, confidence и ссылки на panel/metric/dimension evidence.
 
-Дополнительно показывать `capabilityStatus`. Обычные traffic/conversion associations остаются `recommendation_only`: они не должны автоматически менять цель. Переходить к goal-plan только для отдельного доказанного measurement issue и по [workflow этапа 6](v2-outcome-guidance.md).
+Дополнительно показывать `capabilityStatus`. Обычные traffic/conversion associations остаются `recommendation_only`: они не должны автоматически менять цель. Переходить к goal-plan только для отдельного доказанного measurement issue и по [outcome-guided workflow](v2-outcome-guidance.md).

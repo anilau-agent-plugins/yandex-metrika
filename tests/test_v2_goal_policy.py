@@ -10,7 +10,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "v2_goal_policy"
 
 
 class V2GoalPolicyTests(unittest.TestCase):
-    def test_registry_is_offline_and_contains_only_four_narrow_operations(self):
+    def test_registry_is_fail_closed_and_contains_only_four_narrow_operations(self):
         registry = capability_registry()
         self.assertFalse(registry["networkEnabled"])
         self.assertEqual(

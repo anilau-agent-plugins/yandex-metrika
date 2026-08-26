@@ -63,7 +63,7 @@ def build(root, *, created_at=NOW):
 
 
 class MutationPlanTests(unittest.TestCase):
-    def test_public_cli_exposes_stage5_apply_without_raw_or_delete(self):
+    def test_public_cli_exposes_protected_apply_without_raw_or_delete(self):
         parsed = parser().parse_args(["changes", "history", "--project-root", "C:\\project", "--json"])
         self.assertEqual("changes", parsed.group)
         self.assertEqual("history", parsed.command)

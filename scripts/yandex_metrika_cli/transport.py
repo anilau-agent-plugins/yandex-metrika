@@ -27,10 +27,10 @@ class GetOnlyTransport:
 
     def request(self, method, url, *, headers=None, max_attempts=3):
         if str(method).upper() != "GET":
-            raise AdvisorError("MUTATION_NOT_AVAILABLE_IN_V1", "Yandex Metrica Advisor 1.0 permits GET requests only.")
+            raise AdvisorError("MUTATION_NOT_AVAILABLE_IN_V1", "The analytics transport permits GET requests only; protected goal changes require an immutable plan and exact confirmation.")
         parsed = urlparse(url)
         if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS or parsed.username or parsed.password:
-            raise AdvisorError("ENDPOINT_NOT_ALLOWED", "The requested endpoint is outside the v1 allowlist.")
+            raise AdvisorError("ENDPOINT_NOT_ALLOWED", "The requested endpoint is outside the analytics allowlist.")
         safe_headers = {"Accept": "application/json", **(headers or {})}
         request = urllib.request.Request(url, headers=safe_headers, method="GET")
         for attempt in range(1, min(max_attempts, 3) + 1):

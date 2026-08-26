@@ -1,7 +1,4 @@
-"""Offline fail-closed policy for the future v2 goal capabilities.
-
-Stage 1 intentionally exposes no CLI command and performs no network request.
-"""
+"""Fail-closed policy for the protected 2.0 goal capabilities."""
 
 import json
 import math
@@ -63,7 +60,7 @@ def _validate_url_condition(operator, value):
 
 
 def validate_goal_candidate(operation, payload):
-    """Validate a future goal candidate without creating a plan or touching the network."""
+    """Validate a goal candidate without creating a plan or touching the network."""
     registry = capability_registry()
     rule = registry["operations"].get(operation)
     if rule is None:
@@ -89,11 +86,11 @@ def validate_goal_candidate(operation, payload):
     if "is_favorite" in payload and not isinstance(payload["is_favorite"], bool):
         _reject("GOAL_FAVORITE_INVALID", "Favorite flag must be boolean.")
     if "status" in payload and payload["status"] != "Active":
-        _reject("GOAL_STATUS_NOT_PRESERVABLE", "Stage 8 can only echo the live Active status during an update; status changes are forbidden.")
+        _reject("GOAL_STATUS_NOT_PRESERVABLE", "The protected update can only preserve the live Active status; status changes are forbidden.")
 
     conditions = payload.get("conditions")
     if not isinstance(conditions, list) or len(conditions) != 1 or not isinstance(conditions[0], dict):
-        _reject("GOAL_CONDITIONS_INVALID", "Stage 1 permits exactly one explicit goal condition.")
+        _reject("GOAL_CONDITIONS_INVALID", "The protected goal allowlist permits exactly one explicit condition.")
     condition = conditions[0]
     unknown_condition = sorted(set(condition) - {"type", "url"})
     if unknown_condition:

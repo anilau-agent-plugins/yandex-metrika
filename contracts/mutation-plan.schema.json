@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:anilau:yandex-metrika:mutation-plan:v1",
-  "title": "Immutable offline mutation plan",
+  "title": "Immutable protected mutation plan",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "artifactType", "planId", "state", "operation", "riskClass", "binding", "resource", "sourceSnapshotSha256", "sourceStateSha256", "before", "after", "diff", "requestPreview", "preconditions", "policyDecisions", "warnings", "businessContext", "siteRequirement", "verification", "createdAt", "expiresAt", "confirmation", "contentSha256"],

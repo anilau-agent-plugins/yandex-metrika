@@ -1,4 +1,4 @@
-"""Offline immutable snapshots and plans for the v2 safety foundation.
+"""Immutable snapshots and plans for protected goal changes.
 
 This module deliberately has no transport dependency and cannot apply a change.
 """
@@ -172,7 +172,7 @@ def create_mutation_plan(project_root, *, operation, snapshot_path, after, profi
                          policy_decisions=None, warnings=None, business_context=None,
                          site_requirement=None, verification=None):
     if ttl != PLAN_TTL:
-        raise AdvisorError("PLAN_TTL_NOT_ALLOWED", "Stage 2 plans use a fixed 30-minute lifetime.")
+        raise AdvisorError("PLAN_TTL_NOT_ALLOWED", "Protected goal plans use a fixed 30-minute lifetime.")
     snapshot = read_mutation_artifact(snapshot_path, "live-resource-snapshot")
     binding = identity_binding(profile_id=profile_id, provider_login=provider_login, client_id=client_id,
                                counter_id=counter_id, counter_permission=counter_permission)
@@ -200,7 +200,7 @@ def create_mutation_plan(project_root, *, operation, snapshot_path, after, profi
         "diff": _diff(before, after),
         "requestPreview": request_body(operation, validation["normalizedCandidate"]),
         "preconditions": ["binding-unchanged", "source-state-unchanged", "plan-not-expired", "exact-sha-confirmation"],
-        "policyDecisions": ["stage1-goal-policy-accepted", "network-disabled", "single-resource-only", *(policy_decisions or [])],
+        "policyDecisions": ["goal-policy-accepted", "network-disabled-until-apply", "single-resource-only", *(policy_decisions or [])],
         "warnings": list(warnings or []),
         "businessContext": business_context,
         "siteRequirement": site_requirement,

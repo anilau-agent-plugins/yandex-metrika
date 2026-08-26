@@ -32,7 +32,7 @@ def add_json(parser): parser.add_argument("--json", action="store_true")
 
 
 def parser():
-    root = Parser(prog="yandex-metrika", description="Yandex Metrica Advisor 1.0 read-only runtime")
+    root = Parser(prog="yandex-metrika", description="Yandex Metrica Advisor 2.0")
     groups = root.add_subparsers(dest="group", required=True, parser_class=Parser)
     version = groups.add_parser("version"); add_json(version)
     runtime = groups.add_parser("runtime"); runtime_sub = runtime.add_subparsers(dest="command", required=True, parser_class=Parser)
@@ -88,9 +88,9 @@ def execute(args):
     if args.group == "version": return "version", "ready", {"version": __version__}
     if args.group == "runtime": return f"runtime {args.command}", "ready", detect() if args.command == "detect" else install_guide()
     if args.group == "doctor":
-        result = detect(); result["readOnlyPolicy"] = {"allowedMethods": ["GET"], "mutationsAvailable": False}; result["protectedGoalMutationStage"] = {"maturity": "release-candidate", "operations": sorted(CAPABILITIES), "liveCompatibility": live_compatibility_status()}; return "doctor", "ready" if result["python"]["supported"] else "blocked", result
+        result = detect(); result["readOnlyPolicy"] = {"allowedMethods": ["GET"], "mutationsAvailable": False}; result["protectedGoalMutations"] = {"maturity": "stable", "operations": sorted(CAPABILITIES), "liveCompatibility": live_compatibility_status()}; return "doctor", "ready" if result["python"]["supported"] else "blocked", result
     if args.group == "capabilities":
-        result = {"stage": 8, "maturity": "release-candidate", "operations": [{"operation": item.operation, "method": item.method, "singleAttempt": True} for item in CAPABILITIES.values()], "deletes": False, "bulk": False, "liveCompatibility": live_compatibility_status()}
+        result = {"release": "2.0.0", "maturity": "stable", "operations": [{"operation": item.operation, "method": item.method, "singleAttempt": True} for item in CAPABILITIES.values()], "deletes": False, "bulk": False, "liveCompatibility": live_compatibility_status()}
         return "capabilities status", "ready", result
     if args.group == "contracts": return "contracts validate", "ready", validate(args.schema, args.input)
     if args.group == "site": return "site inspect", "ready", inspect_local(args.project_root, args.counter) if args.project_root else inspect_public(args.url, args.counter)

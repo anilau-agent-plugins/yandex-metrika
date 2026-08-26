@@ -22,6 +22,11 @@ class FakeAuth:
         "writeReadiness": "declared-not-remotely-verifiable",
     }
 
+    def __init__(self, write_readiness=None):
+        self.profile = dict(type(self).profile)
+        if write_readiness is not None:
+            self.profile["writeReadiness"] = write_readiness
+
     def resolve(self, profile_id=None):
         if profile_id != self.profile["id"]:
             raise AssertionError("unexpected profile")
@@ -170,6 +175,18 @@ class GoalUpdatePlanTests(unittest.TestCase):
             self.assertEqual("url", result["after"]["type"])
             self.assertEqual({"type": "exact", "url": "/thanks"}, result["after"]["conditions"][0])
             self.assertEqual(["conditions"], [item["field"] for item in result["diff"]])
+
+    def test_successful_live_write_readiness_removes_unproven_scope_warning(self):
+        with tempfile.TemporaryDirectory() as root:
+            context = write_context(root)
+            result = update_goal_plan(
+                FakeApi(url_goal()), FakeAuth("verified-by-successful-goal-mutation-readback"), root,
+                profile_id="business", counter=123, goal=42,
+                spec_path=write_spec(root, {"favorite": True}, expected="url"),
+                context_path=context["path"], created_at=NOW,
+            )
+            warning_codes = [item["code"] for item in result["plan"]["artifact"]["warnings"]]
+            self.assertNotIn("WRITE_SCOPE_DECLARED_NOT_PROVEN", warning_codes)
 
     def test_hidden_type_changes_are_blocked(self):
         cases = [

@@ -92,6 +92,9 @@ class AuthTests(unittest.TestCase):
             service.mark_write_verified("main-account")
             self.assertEqual("verified-by-successful-goal-mutation-readback", service.status("main-account")["writeReadiness"])
             self.assertEqual("verified-by-successful-goal-mutation-readback", service.doctor("main-account")["writeScope"])
-            compatibility = service.doctor("main-account")["v2GoalMutationStage"]["liveCompatibility"]
-            self.assertEqual(["goal.update.action"], compatibility["verifiedOperations"])
-            self.assertFalse(compatibility["allOperationsVerified"])
+            compatibility = service.doctor("main-account")["protectedGoalMutations"]["liveCompatibility"]
+            self.assertEqual([
+                "goal.create.action", "goal.create.url", "goal.update.action", "goal.update.url",
+            ], compatibility["verifiedOperations"])
+            self.assertEqual([], compatibility["unverifiedOperations"])
+            self.assertTrue(compatibility["allOperationsVerified"])

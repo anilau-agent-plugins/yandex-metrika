@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:anilau:yandex-metrika:live-resource-snapshot:v1",
-  "title": "Bound current-state evidence for a future protected change",
+  "title": "Bound current-state evidence for a protected change",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "artifactType", "evidenceAt", "binding", "resource", "normalizedState", "stateSha256", "contentSha256"],

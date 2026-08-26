@@ -1,4 +1,4 @@
-"""Typed read-only discovery and offline plan builder for new goals."""
+"""Typed read-only discovery and protected plan builder for new goals."""
 
 import json
 import re
@@ -15,6 +15,7 @@ SPEC_FIELDS = {
     "eventName", "pageCondition", "defaultPrice", "favorite",
 }
 WRITE_PERMISSIONS = {"own", "edit"}
+PROVEN_WRITE_READINESS = {"verified", "verified-by-successful-goal-mutation-readback"}
 
 
 def _fail(code, message, **details):
@@ -43,7 +44,7 @@ def _read_spec(path):
             or SENSITIVE_URL_VALUE.search(outcome) or SECRET_ASSIGNMENT.search(outcome)):
         _fail("BUSINESS_OUTCOME_INVALID", "Business outcome must be short and contain no personal data or secrets.")
     if value["goalType"] not in {"action", "url"}:
-        _fail("GOAL_TYPE_NOT_ALLOWED", "Stage 3 supports only JavaScript event and page URL goals.")
+        _fail("GOAL_TYPE_NOT_ALLOWED", "Version 2.0 supports only JavaScript event and page URL goals.")
     return value
 
 
@@ -126,7 +127,7 @@ def _counter_access(api, profile_id, selected_counter):
         _fail("COUNTER_NOT_ACCESSIBLE", "Selected counter is not available to this profile.")
     permission = str(found.get("permission") or "").lower()
     if permission not in WRITE_PERMISSIONS:
-        _fail("COUNTER_PERMISSION_INSUFFICIENT", "Creating a future goal requires owner or edit access.", permission=permission or "unknown")
+        _fail("COUNTER_PERMISSION_INSUFFICIENT", "Creating a goal requires owner or edit access.", permission=permission or "unknown")
     return permission
 
 
@@ -183,10 +184,10 @@ def create_goal_plan(api, auth, project_root, *, profile_id, counter, spec_path,
     warnings = []
     if duplicates["similar"]:
         warnings.append({"code": "SIMILAR_GOALS_REQUIRE_REVIEW", "matches": duplicates["similar"]})
-    if profile.get("writeReadiness") != "verified":
+    if profile.get("writeReadiness") not in PROVEN_WRITE_READINESS:
         warnings.append({"code": "WRITE_SCOPE_DECLARED_NOT_PROVEN"})
     verification = {
-        "providerReadback": "Find exactly one goal with the planned type, name and condition after a future apply.",
+        "providerReadback": "Find exactly one goal with the planned type, name and condition after apply.",
         "siteCheck": site_requirement,
         "measurementCheck": "After data accumulates, verify goal reaches only on the confirmed business outcome.",
     }

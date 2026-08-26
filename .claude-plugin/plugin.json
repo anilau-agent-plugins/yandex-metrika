@@ -1,8 +1,8 @@
 {
   "name": "yandex-metrika",
   "displayName": "Yandex Metrica Advisor",
-  "version": "2.0.0-rc.1",
-  "description": "Yandex Metrica audits, business recommendations and protected action/URL goal changes for a controlled release-candidate test.",
+  "version": "2.0.0",
+  "description": "Yandex Metrica audits, business recommendations and protected action/URL goal changes with exact confirmation and readback.",
   "author": {"name": "Eduard Volkov", "url": "https://anilau.com"},
   "homepage": "https://anilau.com",
   "repository": "https://github.com/anilau-agent-plugins/yandex-metrika",

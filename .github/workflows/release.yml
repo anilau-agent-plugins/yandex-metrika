@@ -1,4 +1,4 @@
-name: Validate release candidate
+name: Validate release
 
 on:
   pull_request:

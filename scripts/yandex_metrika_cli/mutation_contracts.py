@@ -28,10 +28,10 @@ CAPABILITIES = {
     "goal.update.url": MutationCapability("goal.update.url", "PUT", "/management/v1/counter/{counterId}/goal/{goalId}", "update"),
 }
 
-# Stage 8 intentionally exercised one owner-confirmed live mutation. The
-# remaining operations are contract- and fake-provider-tested but must not be
-# presented as live-verified until each receives its own controlled smoke.
-LIVE_VERIFIED_OPERATIONS = frozenset({"goal.update.action"})
+# All four allowlisted operations received their own owner-confirmed live
+# mutation and independent provider readback on 2026-08-26. This evidence does
+# not expand the allowlist or weaken the per-plan confirmation boundary.
+LIVE_VERIFIED_OPERATIONS = frozenset(CAPABILITIES)
 
 
 def live_compatibility_status():
@@ -41,14 +41,14 @@ def live_compatibility_status():
         "verifiedOperations": verified,
         "unverifiedOperations": unverified,
         "allOperationsVerified": not unverified,
-        "evidence": "controlled-live-mutation-and-independent-readback-2026-08-26",
+        "evidence": "controlled-live-mutations-and-independent-readbacks-2026-08-26",
     }
 
 
 def capability(operation):
     result = CAPABILITIES.get(operation)
     if result is None:
-        raise AdvisorError("CAPABILITY_NOT_AVAILABLE", "The plan operation is outside the stage 5 mutation registry.")
+        raise AdvisorError("CAPABILITY_NOT_AVAILABLE", "The plan operation is outside the protected mutation registry.")
     return result
 
 

@@ -1,8 +1,8 @@
-# Безопасное применение и проверка — этап 5
+# Безопасное применение и проверка
 
-Статус: для `goal.update.action` контролируемый live update и независимый GET-readback подтверждены 26 августа 2026 года. Остальные три разрешённые операции покрыты контрактными и fake-provider тестами, но не должны называться live-проверенными до собственных контролируемых smoke.
+Статус: все четыре разрешённые операции — `goal.create.action`, `goal.create.url`, `goal.update.action` и `goal.update.url` — получили отдельные контролируемые live-mutation и независимый GET-readback 26 августа 2026 года. Это подтверждает совместимость разрешённых путей, но не расширяет allowlist и не заменяет точное SHA-подтверждение каждого плана.
 
-Проверенный официальный контракт: [создание цели — POST](https://yandex.com/dev/metrika/en/management/openapi/goal/addGoal), [изменение цели — PUT](https://yandex.com/dev/metrika/en/management/openapi/goal/editGoal), [независимое чтение цели — GET](https://yandex.com/dev/metrika/en/management/openapi/goal/goal). Другие методы и endpoints этот этап не разрешает.
+Проверенный официальный контракт: [создание цели — POST](https://yandex.com/dev/metrika/en/management/openapi/goal/addGoal), [изменение цели — PUT](https://yandex.com/dev/metrika/en/management/openapi/goal/editGoal), [независимое чтение цели — GET](https://yandex.com/dev/metrika/en/management/openapi/goal/goal). Другие методы и endpoints версия 2.0 не разрешает.
 
 ## Когда применение разрешено
 

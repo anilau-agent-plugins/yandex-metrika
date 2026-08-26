@@ -37,8 +37,8 @@ class AuthService:
                 "metrika:write": "Technically permits changes and uploads in Yandex Metrica; requested now for version 2.",
                 "passport:business": "Required only for an organization login." if organization else "Not requested.",
             },
-            "pluginCapability": "Version 2.0.0-rc.1 keeps all v1 analytics GET-only and permits only protected action/URL goal apply after a fresh immutable plan and exact SHA confirmation; the goal.update.action path has a controlled live update and readback verification.",
-            "futureConfirmation": "OAuth consent will never authorize a specific future change; version 2 will require an immutable plan and exact SHA-256 confirmation.",
+            "pluginCapability": "Version 2.0.0 keeps analytics GET-only and permits only protected action/URL goal apply after a fresh immutable plan and exact SHA confirmation; all four allowlisted create/update paths have controlled live mutation and independent readback verification.",
+            "futureConfirmation": "OAuth consent never authorizes a specific change; every protected goal change requires an immutable plan and exact SHA-256 confirmation.",
         }
 
     @classmethod
@@ -127,8 +127,8 @@ class AuthService:
         if str(identity.get("login")) != profile["login"]: raise AdvisorError("PROFILE_IDENTITY_CHANGED", "Token identity no longer matches the profile.", EXIT_AUTH)
         counters = self.transport.request("GET", "https://api-metrika.yandex.net/management/v1/counters?per_page=1000", headers={"Authorization": f"OAuth {token}"})
         return {"profile": self.public(profile), "identityVerified": True, "readCapabilityVerified": True,
-                "writeScope": profile.get("writeReadiness", "declared-not-remotely-verifiable"), "v1MutationCapability": False,
-                "v2GoalMutationStage": {"maturity": "release-candidate", "applyAvailable": True, "liveCompatibility": live_compatibility_status()},
+                "writeScope": profile.get("writeReadiness", "declared-not-remotely-verifiable"), "analyticsTransportMutationCapability": False,
+                "protectedGoalMutations": {"maturity": "stable", "applyAvailable": True, "liveCompatibility": live_compatibility_status()},
                 "counters": [{"id": item.get("id"), "name": item.get("name"), "permission": item.get("permission")} for item in counters.get("counters", [])]}
 
     def mark_write_verified(self, profile_id):
