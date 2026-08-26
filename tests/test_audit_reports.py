@@ -32,9 +32,11 @@ class AuditReportTests(unittest.TestCase):
 
     def test_baseline_writes_snapshot_and_journal(self):
         with tempfile.TemporaryDirectory() as root:
-            result = baseline(FakeApi(), root, profile="main", counter=1, context_artifact=context(root), today=date(2026, 8, 16))
+            context_path = Path(context(root))
+            result = baseline(FakeApi(), Path(root), profile="main", counter=1, context_artifact=context_path, today=date(2026, 8, 16))
             self.assertTrue(Path(result["path"]).exists()); self.assertTrue(Path(result["journalPath"]).exists())
             self.assertEqual("complete", result["artifact"]["completeness"])
+            self.assertEqual(str(context_path), result["artifact"]["projectEvidenceRef"])
 
     def test_unconfirmed_context_does_not_use_goal_for_business_advice(self):
         with tempfile.TemporaryDirectory() as root:
@@ -45,8 +47,10 @@ class AuditReportTests(unittest.TestCase):
     def test_confirmed_primary_goal_adds_specialized_panels(self):
         with tempfile.TemporaryDirectory() as root:
             goal_map = {"primaryGoalId": 10, "funnelGoalIds": [], "supportingGoalIds": [], "confirmedByUser": True}
-            result = create_report(FakeApi(), root, profile="main", counter=1, context_artifact=context(root, goal_map=goal_map), date1="2026-07-01", date2="2026-07-30")
+            context_path = Path(context(root, goal_map=goal_map))
+            result = create_report(FakeApi(), Path(root), profile="main", counter=1, context_artifact=context_path, date1="2026-07-01", date2="2026-07-30")
             self.assertIn("primary-goal-sources", [item["name"] for item in result["artifact"]["panels"]])
+            self.assertEqual(str(context_path), result["artifact"]["contextRef"])
 
     def test_ecommerce_is_conditional(self):
         with tempfile.TemporaryDirectory() as root:

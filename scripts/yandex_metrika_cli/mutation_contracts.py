@@ -28,6 +28,22 @@ CAPABILITIES = {
     "goal.update.url": MutationCapability("goal.update.url", "PUT", "/management/v1/counter/{counterId}/goal/{goalId}", "update"),
 }
 
+# Stage 8 intentionally exercised one owner-confirmed live mutation. The
+# remaining operations are contract- and fake-provider-tested but must not be
+# presented as live-verified until each receives its own controlled smoke.
+LIVE_VERIFIED_OPERATIONS = frozenset({"goal.update.action"})
+
+
+def live_compatibility_status():
+    verified = sorted(LIVE_VERIFIED_OPERATIONS)
+    unverified = sorted(set(CAPABILITIES) - LIVE_VERIFIED_OPERATIONS)
+    return {
+        "verifiedOperations": verified,
+        "unverifiedOperations": unverified,
+        "allOperationsVerified": not unverified,
+        "evidence": "controlled-live-mutation-and-independent-readback-2026-08-26",
+    }
+
 
 def capability(operation):
     result = CAPABILITIES.get(operation)

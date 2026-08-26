@@ -23,12 +23,12 @@ class FakeApi:
         return {"totals": [500], "data": [], "sampled": False, "query": {"ids": [int(counter)], "date1": date1, "date2": date2}}
 
 
-def context(root, *, primary=10, events=None, website="https://example.com", timezone="Europe/Moscow"):
+def context(root, *, primary=10, events=None, configured_events=None, website="https://example.com", timezone="Europe/Moscow"):
     goal_map = {"primaryGoalId": primary, "funnelGoalIds": [], "supportingGoalIds": [], "confirmedByUser": True} if primary else None
     return ArtifactStore(root).write("project-profile", {
         "profileId": "main", "counterId": 1, "website": website,
         "business": {"model": "lead-generation", "outcomes": ["Qualified lead"], "timezone": timezone, "currency": "RUB", "confirmedByUser": True, "goalMap": goal_map},
-        "evidence": {"localSite": {"findings": [{"file": "index.html", "tagSignal": True}], "literalReachGoalEvents": list(events or [])}, "publicSite": None},
+        "evidence": {"localSite": {"findings": [{"file": "index.html", "tagSignal": True}], "literalReachGoalEvents": list(events or []), "configuredGoalEvents": list(configured_events or [])}, "publicSite": None},
     })["path"]
 
 
@@ -76,6 +76,13 @@ class OutcomeGuidanceTests(unittest.TestCase):
             card = next(item for item in result["actionGuidance"]["recommendations"] if item["code"] == "PRIMARY_GOAL_MISSING")
             self.assertEqual("blocked", card["capabilityStatus"])
             self.assertIsNone(card["recommendedOperation"])
+
+    def test_server_side_target_is_not_misreported_as_missing_client_event(self):
+        with tempfile.TemporaryDirectory() as root:
+            result = baseline(FakeApi([goal()]), root, profile="main", counter=1, context_artifact=context(root, configured_events=["lead_sent"]), today=date(2026, 8, 19))["artifact"]
+            card = result["actionGuidance"]["recommendations"][0]
+            self.assertEqual("PRIMARY_GOAL_SERVER_SIDE_DELIVERY_NOT_CONFIRMED", card["code"])
+            self.assertIn("production conversion outbox", card["requiredBusinessDecision"])
 
     def test_report_recommendations_carry_full_outcome_loop_without_auto_mutation(self):
         metrics = ["ym:s:visits", "ym:s:goal10reaches", "ym:s:goal10conversionRate"]

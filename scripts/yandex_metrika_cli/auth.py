@@ -11,6 +11,7 @@ from .errors import AdvisorError, EXIT_AUTH
 from .secure_store import secret_store
 from .state import StateStore
 from .transport import GetOnlyTransport
+from .mutation_contracts import live_compatibility_status
 
 TOKEN_ENV = "YANDEX_METRIKA_OAUTH_TOKEN"
 BASE_SCOPES = ["metrika:read", "metrika:write"]
@@ -36,7 +37,7 @@ class AuthService:
                 "metrika:write": "Technically permits changes and uploads in Yandex Metrica; requested now for version 2.",
                 "passport:business": "Required only for an organization login." if organization else "Not requested.",
             },
-            "pluginCapability": "Version 2.0.0-rc.1 keeps all v1 analytics GET-only and permits only protected action/URL goal apply after a fresh immutable plan and exact SHA confirmation; controlled live update and readback are verified.",
+            "pluginCapability": "Version 2.0.0-rc.1 keeps all v1 analytics GET-only and permits only protected action/URL goal apply after a fresh immutable plan and exact SHA confirmation; the goal.update.action path has a controlled live update and readback verification.",
             "futureConfirmation": "OAuth consent will never authorize a specific future change; version 2 will require an immutable plan and exact SHA-256 confirmation.",
         }
 
@@ -127,7 +128,7 @@ class AuthService:
         counters = self.transport.request("GET", "https://api-metrika.yandex.net/management/v1/counters?per_page=1000", headers={"Authorization": f"OAuth {token}"})
         return {"profile": self.public(profile), "identityVerified": True, "readCapabilityVerified": True,
                 "writeScope": profile.get("writeReadiness", "declared-not-remotely-verifiable"), "v1MutationCapability": False,
-                "v2GoalMutationStage": {"maturity": "release-candidate", "applyAvailable": True, "liveCompatibilityVerified": True},
+                "v2GoalMutationStage": {"maturity": "release-candidate", "applyAvailable": True, "liveCompatibility": live_compatibility_status()},
                 "counters": [{"id": item.get("id"), "name": item.get("name"), "permission": item.get("permission")} for item in counters.get("counters", [])]}
 
     def mark_write_verified(self, profile_id):

@@ -2,6 +2,9 @@
 
 ## Unreleased — подготовка 2.0.0
 
+- Capability status now reports live compatibility per operation: only `goal.update.action` is live-verified; the three contract-tested paths remain explicitly unverified by live smoke.
+- Local site evidence distinguishes literal browser `reachGoal` calls from configured server-side Metrica targets, so recommendations ask for outbox/upload proof instead of falsely claiming the primary event is absent.
+- Baseline и business report теперь сериализуют CLI `Path`-аргументы в JSON-строки; добавлены регрессионные тесты WindowsPath для обоих артефактов.
 - Этап 8 подтверждён live: один точно подтверждённый PUT сделал цель `is_favorite`, а независимый GET-readback совпал с ожидаемым SHA; автоматических повторов не было.
 - Live provider rejection `invalid_json` for `goal.is_favorite` confirmed that this endpoint requires documented `0|1`; plans now keep strict local booleans but display and send the exact integer wire format, with a pre-network preview equality check.
 - Новый update-plan сохраняет live `status: Active` в snapshot, целевом состоянии и точном request preview; status нельзя менять через spec, а другие значения блокируются fail-closed.

@@ -20,7 +20,9 @@ class CliReleaseTests(unittest.TestCase):
         result, document = self.run_cli("doctor", "--json")
         self.assertEqual(["GET"], document["data"]["readOnlyPolicy"]["allowedMethods"])
         self.assertEqual("release-candidate", document["data"]["protectedGoalMutationStage"]["maturity"])
-        self.assertTrue(document["data"]["protectedGoalMutationStage"]["liveCompatibilityVerified"])
+        compatibility = document["data"]["protectedGoalMutationStage"]["liveCompatibility"]
+        self.assertEqual(["goal.update.action"], compatibility["verifiedOperations"])
+        self.assertFalse(compatibility["allOperationsVerified"])
 
     def test_no_placeholders_or_cache_in_release_tree(self):
         text_extensions = {".md", ".json", ".yaml", ".py", ".ps1", ".sh"}

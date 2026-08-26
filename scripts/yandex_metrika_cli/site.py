@@ -9,13 +9,15 @@ from .errors import AdvisorError
 
 TAG_PATTERNS = [re.compile(r"mc\.yandex\.ru/metrika/tag\.js", re.I), re.compile(r"ym\(\s*[\"']?(\d+)", re.I), re.compile(r"dataLayer.*ym", re.I)]
 REACH_GOAL = re.compile(r"ym\(\s*[\"']?(\d+)[\"']?\s*,\s*[\"']reachGoal[\"']\s*,\s*[\"']([A-Za-z][A-Za-z0-9_.:-]{0,127})[\"']", re.I)
+ENV_TARGET = re.compile(r"YANDEX_METRIKA_[A-Z0-9_]*TARGET\s*=\s*([A-Za-z][A-Za-z0-9_.:-]{0,127})", re.I)
+CONFIG_TARGET = re.compile(r"(?:registration_target|payment_target)[\"']?\s*=>\s*env\([^,]+,\s*[\"']([A-Za-z][A-Za-z0-9_.:-]{0,127})[\"']", re.I)
 EXTENSIONS = {".html", ".htm", ".php", ".js", ".ts", ".tsx", ".jsx", ".vue", ".blade.php"}
 
 
 def inspect_local(project_root, counter=None, max_files=2000, max_bytes=8 * 1024 * 1024):
     root = Path(project_root).resolve()
     if not root.is_dir(): raise AdvisorError("PROJECT_ROOT_INVALID", "Project root is not a directory.")
-    findings = []; events = set(); scanned = 0; consumed = 0; counter_text = str(counter) if counter else None
+    findings = []; events = set(); configured_events = set(); scanned = 0; consumed = 0; counter_text = str(counter) if counter else None
     for path in root.rglob("*"):
         if scanned >= max_files or consumed >= max_bytes: break
         if not path.is_file() or any(part in {".git", "node_modules", "vendor", ".yandex-metrika-advisor"} for part in path.parts): continue
@@ -28,8 +30,10 @@ def inspect_local(project_root, counter=None, max_files=2000, max_bytes=8 * 1024
         matched = any(pattern.search(text) for pattern in TAG_PATTERNS)
         for found_counter, event in REACH_GOAL.findall(text):
             if counter_text is None or found_counter == counter_text: events.add(event)
+        configured_events.update(ENV_TARGET.findall(text))
+        configured_events.update(CONFIG_TARGET.findall(text))
         if matched or (counter_text and counter_text in text): findings.append({"file": str(path.relative_to(root)), "tagSignal": matched, "counterSignal": bool(counter_text and counter_text in text)})
-    return {"mode": "local", "projectRoot": str(root), "scannedFiles": scanned, "scannedBytes": consumed, "truncated": scanned >= max_files or consumed >= max_bytes, "findings": findings[:100], "literalReachGoalEvents": sorted(events)}
+    return {"mode": "local", "projectRoot": str(root), "scannedFiles": scanned, "scannedBytes": consumed, "truncated": scanned >= max_files or consumed >= max_bytes, "findings": findings[:100], "literalReachGoalEvents": sorted(events), "configuredGoalEvents": sorted(configured_events)}
 
 
 def inspect_public(url, counter=None):

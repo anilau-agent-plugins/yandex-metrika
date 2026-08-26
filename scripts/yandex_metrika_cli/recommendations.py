@@ -146,6 +146,7 @@ MEASUREMENT_CAPABILITIES = {
     "COUNTER_SITE_MISMATCH": ("recommendation_only", None, "Review the confirmed canonical site; protected counter-setting apply is planned for 2.1.0."),
     "COUNTER_TIMEZONE_MISMATCH": ("recommendation_only", None, "Confirm which timezone defines the business day; protected counter-setting apply is planned for 2.1.0."),
     "PRIMARY_GOAL_EVENT_NOT_CONFIRMED": ("recommendation_only", None, "Inspect runtime or GTM and confirm that the exact event fires only after success."),
+    "PRIMARY_GOAL_SERVER_SIDE_DELIVERY_NOT_CONFIRMED": ("recommendation_only", None, "Inspect the production conversion outbox and provider upload status for the exact event; source code alone is not delivery proof."),
     "PRIMARY_GOAL_INACTIVE": ("recommendation_only", None, "Confirm why the provider reports the primary goal as inactive; status changes are outside the current allowlist."),
     "PRIMARY_GOAL_TYPE_NOT_EDITABLE": ("recommendation_only", None, "Keep the goal unchanged or prepare a separately confirmed supported replacement goal."),
     "DUPLICATE_GOAL_DEFINITIONS": ("recommendation_only", None, "Confirm which goal owns the historical business meaning; deletion is not supported."),

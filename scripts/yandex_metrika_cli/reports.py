@@ -113,8 +113,8 @@ def create_report(api, project_root, *, profile, counter, context_artifact, date
     definitions = {"attribution": "lastsign", "currency": context["business"].get("currency"),
                    "durationDays": (date.fromisoformat(periods["current"]["date2"]) - date.fromisoformat(periods["current"]["date1"])).days + 1,
                    "completedDaysOnly": periods["excludesCurrentDay"]}
-    document = {"profileId": profile, "counterId": int(counter), "contextRef": context_artifact, "contextSha256": context["contentSha256"],
-                "baselineRef": baseline_artifact, "baselineSha256": baseline.get("contentSha256") if baseline else None,
+    document = {"profileId": profile, "counterId": int(counter), "contextRef": str(context_artifact), "contextSha256": context["contentSha256"],
+                "baselineRef": str(baseline_artifact) if baseline_artifact is not None else None, "baselineSha256": baseline.get("contentSha256") if baseline else None,
                 "businessModel": context["business"]["model"], "periods": periods, "comparisonDefinitions": definitions,
                 "panels": panels, "summary": summary,
                 "limitations": ["Small samples, sampling, lag and limited disclosure can hide low-frequency segments.",
